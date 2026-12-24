@@ -1,0 +1,34 @@
+Observatory v5 | Chromium 133.0.6943.0 | Playwright 1.62.0 | Linux x86_64
+WebGL via SwiftShader. Device-size tests use emulated viewport widths.
+Original HTML IDs retained: 93/93. New HTML IDs unique: 261.
+Testing integration
+PASS  Reference, responsive layouts, table pagination, filtering, prediction errors, PNG and eight charts
+PASS  Prediction, MC dropout, sensitivity, full CSV export, permutation importance, inspector, anomalies
+PASS  Detected label shortcut and verified exclusion from the model
+PASS  Pause, resume, stop, regression, run comparison, settings reuse, portable and IndexedDB prediction parity
+PASS  Quoted CSV, markup escaping, portable language import, offline MobileNet inference, reset to 0 tensors, no external requests or page errors
+PASS  Run history survived a reload
+Testing backends
+PASS  Offline WASM training, inference, CPU fallback for language training and WASM generation
+PASS  WebGL inference and training on a tabular sample
+PASS  Returned to CPU, released tensors, zero network requests
+Testing check_tabular
+{
+  "version": "4.22.0",
+  "backend": "cpu",
+  "passed": [
+    "classification \u00b7 seeded replay, four architectures, inference, interpretation and IndexedDB",
+    "regression \u00b7 seeded replay, four architectures, inference, interpretation and IndexedDB",
+    "Training-only encoders, missing values, calibration rank, user alpha, active dropout",
+    "Invalid CSV, literal markup, unusual labels, malformed model metadata, zero-sized validation, calibration and test splits",
+    "Many-class training and full sparse confusion counts"
+  ],
+  "netTensors": 0
+}
+Testing replay
+Maximum absolute difference across recorded losses and metrics 0.0
+Exact weight bytes match True
+Test accuracy 0.9351851851851852
+PASS  Replayed all 30 epochs and matched the confusion matrix
+Testing language_smoke
+PASS  pre-training, vocabulary growth, seeded generation, offline conditioning, expert routing, stable tensor count, save/load parity

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Observatory v5 · Offline downloads</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d0e12;color:#f0f1f6;font:16px/1.6 system-ui,sans-serif;display:grid;min-height:100vh;place-items:center;padding:20px}
+main{max-width:590px;width:100%;background:#16171e;border:1px solid #2b2d37;border-radius:20px;padding:clamp(20px,5vw,42px)}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.15;letter-spacing:-.04em;margin:22px 0 12px}p{color:#c5c6d2}a{color:#c6afff;text-underline-offset:4px}
+input{display:block;width:100%;padding:18px 12px;margin:22px 0 12px;border:1px dashed #8171a8;border-radius:12px;font:inherit;background:#101116}
+input::file-selector-button,.save{display:inline-block;border:0;border-radius:8px;background:#b49aff;color:#14111d;font:bold 14px system-ui;padding:12px 16px;cursor:pointer;margin:4px 8px 4px 0;text-decoration:none}
+.save + .save{background:#292638;color:#eadfff}#status{font-size:14px;color:#48d8b9}#status.error{color:#ffac7d}
+:focus-visible{outline:3px solid #b49aff;outline-offset:4px}[hidden]{display:none}
+</style>
+<main>
+<a href="../index.html">← Open Observatory v5</a>
+<h1>Save an offline copy</h1>
+<p>For the standalone app and the original source ZIP, select all four files ending in <strong>.001</strong> to <strong>.004</strong> from this folder. Your browser checks both files locally.</p>
+<input type="file" multiple id="parts" aria-label="Choose four archive parts" aria-describedby="status">
+<p role="status" id="status">Waiting for four parts</p>
+<div id="links" hidden>
+<a class="save" download="ObservatoryV5.html">Save HTML · 22 MB</a>
+<a class="save" download="ObservatoryV5-Source.zip">Save ZIP · 29 MB</a>
+</div>
+<noscript>Enable JavaScript or run python restore.py from the repository root.</noscript>
+</main>
+<script>
+'use strict';
+const picker = document.querySelector('#parts');
+const statusLine = document.querySelector('#status');
+const links = document.querySelector('#links');
+const [app, source] = links.querySelectorAll('a');
+async function verify(blob, expected) {
+  const hash = await crypto.subtle.digest('SHA-256', await blob.arrayBuffer());
+  const hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+  if (hex !== expected) throw Error('Checksum mismatch. Download a fresh copy of all four parts.');
+}
+picker.addEventListener('change', async () => {
+  picker.disabled = true;
+  links.hidden = true;
+  for (const a of [app,source]) if (a.href) URL.revokeObjectURL(a.href);
+  statusLine.className = '';
+  statusLine.textContent = 'Checking the archive…';
+  try {
+    const parts = [...picker.files].sort((a,b) => a.name.localeCompare(b.name));
+    if (parts.length !== 4 || parts.some((p,i) =>
+      p.name !== source.download + '.00' + (i+1) || p.size !== [8000000,8000000,8000000,4899386][i]))
+      throw Error('Select all four ObservatoryV5-Source.zip parts together.');
+    if (!globalThis.crypto?.subtle || !globalThis.DecompressionStream)
+      throw Error('Open this file in a recent Chrome or Edge browser, or run python restore.py.');
+    const zip = new Blob(parts, {type:'application/zip'});
+    await verify(zip,'59bf1c2c9b4ee595c0238e4070e6e801e6fb18e7fd0228daaf3cde4069f189e7');
+    // The digest pins this exact ZIP. Its HTML entry has a 30-byte local
+    // header, a 37-byte name and no extra fields.
+    const start = 33082 + 30 + 37;
+    const stream = zip.slice(start,start + 14964543).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    const html = new Blob([await new Response(stream).arrayBuffer()], {type:'text/html'});
+    await verify(html,'9b6f6dd98f1cc4776a737d25463c9586a96931d83e10db0160f39b469de6e832');
+    app.href = URL.createObjectURL(html);
+    source.href = URL.createObjectURL(zip);
+    links.hidden = false;
+    statusLine.textContent = 'Both SHA-256 checks passed. Your files are ready.';
+  } catch (e) {
+    statusLine.className = 'error';
+    statusLine.textContent = e.message || 'Restore failed. Try python restore.py.';
+  } finally {
+    picker.disabled = false;
+    picker.value = '';
+  }
+});
+</script>
+</html>

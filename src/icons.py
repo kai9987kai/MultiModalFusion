@@ -1,0 +1,46 @@
+# Original line icons. Paths assume a 24-unit grid.
+from re import sub
+icons={
+'lab':'M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q2-1 4 0t4 0',
+'text':'M3 4h13v4M3 8V4m6.5 0v14M6 18h6 M14 12h7v8h-7z M14 18l3-3 4 4',
+'history':'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2',
+'terminal':'M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M7 9l3 3-3 3m6 0h4',
+'helix':'M3 3c13 0 5 18 18 18M21 3C8 3 16 21 3 21M8 5h8M9 8h6M9 16h6M8 19h8',
+'flower':'M12 9C3 1 21 1 12 9M15 12C23 3 23 21 15 12M12 15C3 23 21 23 12 15M9 12C1 3 1 21 9 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+'house':'M3 10l9-7 9 7v10q0 1-1 1h-5v-7H9v7H4q-1 0-1-1z',
+'upload':'M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+'download':'M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4',
+'folder':'M2.5 18V6q0-2 2-2H9l2.7 3h7.8q2 0 2 2v9q0 2-2 2h-15q-2 0-2-2M3 10h18',
+'file':'M5 3h9l5 5v13H5zM13 3v6h6M9 13h6M9 17h4',
+'save':'M4 3h12l5 5v13H3V4zM8 3v6h7V3M8 21v-7h8v7',
+'copy':'M8 8h12v13H8zM4 15V3h11',
+'sun':'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+'moon':'M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z',
+'menu':'M3 5h18M3 12h18M3 19h18',
+'plus':'M5 12h14M12 5v14','minus':'M5 12h14','x':'M6 6l12 12M6 18 18 6',
+'right':'M9 5l7 7-7 7','left':'M15 5l-7 7 7 7',
+'play':'M6 4q0-1.5 1.5-.6l12 7.6q1.5 1 0 2l-12 7.6Q6 21.5 6 20z','pause':'M7 5v14M17 5v14','stop':'M5 5h14v14H5z',
+'cube':'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10',
+'table':'M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M3 9h18m-12 0v11m6-11v11M3 14h18',
+'scatter':'M4 3v17h17M10 14h.01M10 7h.01M15 10h.01M19 6h.01M17 16h.01M7 11h.01',
+'expand':'M4 9V4h5M15 4h5v5M4 15v5h5m6 0h5v-5',
+'reset':'M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6',
+'orbit':'M8 5a8 8 0 1 1-4 7M4 6l4-1-1 4M21 10c4 2-1 5-9 5s-13-3-9-5',
+'rows':'M4 4h16v16H4zM4 9h16M4 15h16',
+'columns':'M4 4h16v16H4zM9 4v16M15 4v16',
+'shapes':'M12 2l5 8H7zM3 14h7v7H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+'sliders':'M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+'sparkles':'M10 4Q9 13 2 13q7 1 8 9 1-8 8-9-7 0-8-9zM18 2v6m-3-3h6M20 16v4m-2-2h4',
+'settings':'M10 2h4l.7 2.8 2.2 1.3 2.9-.8 2 3.4-2.1 2v2.6l2.1 2-2 3.4-2.9-.8-2.2 1.3L14 22h-4l-.7-2.8-2.2-1.3-2.9.8-2-3.4 2.1-2v-2.6l-2.1-2 2-3.4 2.9.8 2.2-1.3zM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0',
+'pulse':'M2 12h5L10.5 3l4 18 3.5-9h4',
+'target':'M21 12a9 9 0 1 1-9-9M16 12a4 4 0 1 1-4-4m0 4 8-8M17 3v4h4',
+'wand':'M3 18 15 6l3 3L6 21zM12 9l3 3M6 3v5m-2.5-2.5h5M19 13v5m-2.5-2.5h5',
+'layers':'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+'database':'M4 6a8 3.5 0 1 0 16 0 8 3.5 0 1 0-16 0v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0',
+'shuffle':'M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3',
+'search':'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+'help':'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01'
+}
+def render(svg):
+ symbols=''.join(f'<symbol id="i-{k}" viewBox="0 0 24 24"><path d="{v}"/></symbol>' for k,v in icons.items())
+ return sub(r'@i\((\w+)\)',lambda m:f'<svg aria-hidden="true" class="ic"><use href="#i-{m[1]}"/></svg>' if m[1] in icons else 1,svg.replace('<!--ICONS-->',f'<svg style="position:absolute;width:0;height:0" aria-hidden="true">{symbols}</svg>'))

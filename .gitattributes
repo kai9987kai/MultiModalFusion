@@ -1,0 +1,9 @@
+# Match the distribution checksums on every platform, including Windows.
+* -text
+*.bin binary
+*.woff2 binary
+*.wasm binary
+*.zip.* binary
+dist/model/*.js linguist-generated=true -diff
+index.html linguist-generated=true -diff
+vendor/** linguist-vendored

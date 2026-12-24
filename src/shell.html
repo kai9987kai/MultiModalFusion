@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Observatory · Enhanced AI Interface Ultra v5</title>
+<meta name="description" content="An offline TensorFlow.js training lab for CSV classification, regression and small text and image experiments.">
+<link rel="icon" href="data:,">
+<style>/*CSS*/</style>
+</head>
+<body data-theme="dark">
+<!--ICONS-->
+<div id="app">
+<div id="shade" hidden></div>
+<aside id="side">
+  <div class="brand"><svg viewBox="0 0 44 44" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="2.5" transform="rotate(-38 22 22)">
+  <ellipse cx="22" cy="22" rx="21" ry="10"/><ellipse cx="22" cy="22" rx="17" ry="15" transform="rotate(70 22 22)"/><circle cx="22" cy="22" r="4" fill="currentColor" stroke="none"/></g></svg>Observatory<button id="close-side" class="icon mobile" aria-label="Close navigation">@i(x)</button></div>
+  <nav class="stack" aria-label="Workspaces">
+    <h4>Workspace</h4>
+    <button class="tab-btn active" data-tab="tabular-section">@i(lab)Training lab</button>
+    <button class="tab-btn" data-tab="language-section">@i(text)Language &amp; image</button>
+    <button class="tab-btn" data-tab="history-section">@i(history)Run history<span id="run-count" hidden></span></button>
+    <button class="tab-btn" data-tab="logs-section">@i(terminal)Diagnostics</button>
+  </nav>
+  <div class="stack" id="datasets">
+    <h4>Datasets</h4>
+    <button id="sample-helix-btn" data-source="helix"><span class="sample a">@i(helix)</span>Triple helix</button>
+    <button id="sample-classification-btn" data-source="iris"><span class="sample b">@i(flower)</span>Iris flowers</button>
+    <button id="sample-regression-btn" data-source="house"><span class="sample c">@i(house)</span>House prices</button>
+    <button id="custom-dataset" data-source="custom" hidden>@i(file)<span></span></button>
+    <button id="upload-btn" class="dashed">@i(upload)Import CSV</button>
+    <input type="file" id="csv-input" accept=".csv,.tsv,text/csv,text/tab-separated-values" hidden>
+  </div>
+  <div class="side-end">
+    <button id="help-btn" class="plain">@i(help)Quick guide</button>
+    <div id="runtime">
+      <div class="row"><span class="led"></span><strong>TensorFlow.js</strong><span class="grow"></span><button class="icon compact" id="settings-btn" aria-label="Runtime settings" title="Runtime settings">@i(settings)</button></div>
+      <div class="row hint"><span id="engine-name">Starting</span><span>·</span><span id="engine-ram"></span></div>
+    </div>
+  </div>
+</aside>
+<main>
+  <header class="top">
+    <button class="icon mobile" id="open-side" aria-controls="side" aria-label="Open navigation">@i(menu)</button>
+    <h1 id="page-title">Training lab</h1><div id="breadcrumb">@i(right)<span id="source-name">Triple helix</span></div>
+    <div class="grow"></div>
+    <button id="theme-btn" class="icon" title="Switch theme" aria-label="Switch theme">@i(sun)</button>
+    <button id="files-btn" aria-label="Model files" title="Save, load or export models">@i(folder)<span>Model files</span></button>
+    <button id="train-tabular-btn" class="primary">@i(play)<span>Train model</span></button>
+  </header>
+  <div id="run-status" hidden role="status"><span class="led"></span><strong id="run-title"></strong><span id="epoch-label"></span><span class="grow"></span><button id="pause">@i(pause)Pause</button><button id="stop">@i(stop)Stop</button></div>
+  <section id="tabular-section" class="section active" aria-label="Training lab">
+    <div class="workbench">
+      <article class="card viewer" id="viewer">
+        <div class="row card-head">
+          <h2>@i(cube)Feature space</h2>
+          <div class="grow"></div>
+          <div class="segmented"><button class="chosen" id="view-3d" aria-pressed="true">@i(scatter)3D view</button><button id="view-table" aria-pressed="false">@i(table)Table</button></div>
+          <button class="icon compact" id="expand" title="Expand view" aria-label="Expand view">@i(expand)</button>
+        </div>
+        <div id="plot-area">
+          <div id="legend" class="row"></div>
+          <div id="plot-box">
+            <canvas id="scatter" tabindex="0" aria-label="3D feature plot. Drag to rotate, scroll to zoom, or switch to Table for exact values."></canvas><div id="scatter-tip" hidden></div>
+            <div class="plot-tools">
+              <button class="icon" id="orbit" title="Auto rotate" aria-label="Auto rotate" aria-pressed="false">@i(orbit)</button>
+              <button class="icon" id="zoom-in" title="Zoom in" aria-label="Zoom in">@i(plus)</button>
+              <button class="icon" id="zoom-out" title="Zoom out" aria-label="Zoom out">@i(minus)</button>
+              <button class="icon" id="reset-view" title="Reset camera" aria-label="Reset camera">@i(reset)</button>
+            </div>
+          </div>
+        </div>
+        <div id="table-area" hidden>
+          <div class="row actions"><input id="search-rows" type="search" placeholder="Filter rows…" aria-label="Filter rows"><button class="icon" id="prev-page" aria-label="Previous page">@i(left)</button><span id="page-label"></span><button class="icon" id="next-page" aria-label="Next page">@i(right)</button></div>
+          <div id="dataset-preview" class="preview-wrap"></div>
+        </div>
+        <div class="plot-footer row">
+          <span>@i(rows)<b id="n-rows">0</b> rows</span>
+          <span>@i(columns)<b id="n-features">0</b> features</span>
+          <span>@i(shapes)<b id="n-classes">0</b><span id="class-unit">classes</span></span>
+          <div class="grow"></div>
+          <button class="plain compact" id="axes-btn" aria-label="View options" title="Choose axes, colours and export">@i(sliders)View options</button>
+        </div>
+      </article>
+      <article class="card config">
+        <div class="row card-head"><h2>@i(sliders)Configuration</h2><div class="grow"></div><button id="smart-suggest-btn" class="plain compact accent" title="Suggest settings for this dataset">@i(sparkles)Suggest</button></div>
+        <button class="leak-warning" id="leak-warning" hidden></button>
+        <div class="fields">
+          <label>Task type<select id="task-type"><option value="classification">Classification</option><option value="regression">Regression</option></select></label>
+          <label>Target column<select id="label-column"></select></label>
+          <label class="wide">Architecture<select id="architecture-type"><option value="residual">Residual MLP</option><option value="compact">Compact fast MLP</option><option value="wide">Wide dropout MLP</option><option value="gated">Gated GLU-style MLP</option></select></label>
+          <label>Epochs<input id="epochs" type="number" min="1" max="1000" value="30"></label>
+          <label>Batch size<input id="batch-size" type="number" min="1" max="512" value="32"></label>
+          <label>Learning rate<input id="learning-rate" type="number" min="0.000001" step="any" value="0.0015"></label>
+          <label>Hidden units<input id="hidden-units" type="number" min="8" max="512" value="64"></label>
+        </div>
+        <button id="advanced-btn" class="plain row">@i(settings)Advanced settings<span id="feature-count"></span><span class="grow"></span>@i(right)</button>
+      </article>
+    </div>
+    <div class="row metrics-head">
+      <h2>@i(pulse)Training metrics</h2><span class="tag" id="trace-status">No runs yet</span><div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
+      <div class="grow"></div><select id="metric-view" aria-label="Chart group"><option value="overview">Overview</option><option value="dynamics">Learning dynamics</option><option value="runtime">Performance</option><option value="probe">Validation &amp; drift</option><option value="all">All metrics</option></select>
+      <button class="icon" id="export-history-btn" title="Export training history and report" aria-label="Export training history and report">@i(download)</button>
+    </div>
+    <div class="chart-grid" id="charts"><!--CHARTS--></div>
+    <div class="research-strip">
+      <span>Best validation loss<b id="live-best-loss">—</b></span><span>Generalisation gap<b id="live-gap">—</b></span>
+      <span>Learning rate<b id="live-lr">—</b></span><span>Rows per second<b id="live-speed">—</b></span>
+    </div>
+    <article class="card analysis">
+      <div class="analysis-tabs" aria-label="Model analysis">
+        <button class="active" data-panel="evaluation">@i(target)Evaluation</button>
+        <button data-panel="predict">@i(wand)Predict</button>
+        <button data-panel="explain">@i(layers)Explain</button>
+        <button data-panel="data">@i(database)Dataset</button>
+      </div>
+      <div id="panel-evaluation" class="two">
+        <div><h3>Model performance</h3><div id="evaluation-output" class="output">Train a model to compare its results with a baseline.</div></div>
+        <div><h3>Training report</h3><div id="report-output" class="output">Your training summary will appear here.</div><h3>Calibration</h3><div id="uncertainty-output" class="output">Set a calibration split under Advanced settings.</div></div>
+      </div>
+      <div id="panel-predict" class="two" hidden>
+        <div>
+          <h3>Try a prediction</h3>
+          <label>Comma-separated values or a JSON object<input type="text" id="predict-input" placeholder="Train a model to see the feature order."></label>
+          <div class="hint" id="feature-order">Choose a trained model first.</div>
+          <div class="actions"><button id="predict-tabular-btn" class="primary">@i(play)Predict</button><button id="random-row">@i(shuffle)Use a row</button><button id="export-predictions-btn">@i(download)Predictions CSV</button></div>
+          <div class="output" id="predict-output">No prediction yet.</div>
+        </div>
+        <div>
+          <h3>What if?</h3><div class="hint">Change one numeric input across its training range. Other values stay fixed. This shows sensitivity, not causation.</div>
+          <div class="row actions"><select id="sweep-feature" aria-label="Feature to vary"></select><button id="sweep-btn">@i(pulse)Sweep</button></div>
+          <div class="chart-box"><canvas id="sweep-chart" aria-label="Sensitivity curve"></canvas></div>
+          <div class="hint" id="sweep-note"></div>
+        </div>
+      </div>
+      <div id="panel-explain" class="two" hidden>
+        <div><h3>Permutation importance</h3><div class="hint">Shuffle one encoded feature at a time to measure how much the model depends on it.</div><div class="actions"><button id="importance-btn">@i(layers)Explain features</button></div><div id="importance-output" class="output">Run after training with the original dataset loaded.</div></div>
+        <div><h3>Model architecture</h3><div id="model-structure"></div><div class="actions"><button id="inspect-tabular-btn">@i(search)Inspect model</button></div><div class="output" id="model-inspection">Inspect a trained model to see its layers and parameter count.</div></div>
+      </div>
+      <div id="panel-data" class="two" hidden>
+        <div><h3>Dataset profile</h3><div id="profile-output" class="output">Import a CSV or select a sample.</div><div class="actions"><button id="dataset-csv">@i(download)Dataset CSV</button></div></div>
+        <div><h3>Quality checks</h3><div id="quality-output" class="output">No data loaded.</div><div class="actions"><button id="anomaly-btn">@i(search)Scan anomalies</button></div></div>
+      </div>
+    </article>
+  </section>
+
+  <section id="language-section" class="section">
+    <div class="two">
+      <article class="card pad">
+        <h2>@i(text)Next-token model</h2>
+        <p class="hint">Train a small mixture of experts on text, optionally paired with an image. Fine-tune with your prompt or sample a continuation.</p>
+        <label>Prompt<textarea id="text-input" rows="2">hello world this tiny browser model learns patterns from your examples</textarea></label>
+        <div class="row spread"><label for="language-corpus">Training corpus</label><select id="lm-preset" aria-label="Add a corpus preset"></select></div>
+        <textarea rows="6" id="language-corpus">hello world from the enhanced ai lab
+images and words can share a small latent space
+mixture of experts can route patterns through specialist pathways
+browser machine learning is useful for tiny private experiments
+debug logs help explain what the model is doing</textarea>
+        <div class="fields">
+          <label>Epochs<input type="number" id="lm-epochs" value="12" min="1" max="200"></label>
+          <label>Temperature<input type="number" id="lm-temperature" value="0.85" min="0.1" max="2" step="0.05"></label>
+          <label>New tokens<input type="number" id="lm-tokens" value="18" min="1" max="80"></label>
+          <label>Top k<input type="number" id="lm-top-k" value="8" min="1" max="220"></label>
+          <label>Sampling seed<input type="number" id="lm-seed" value="2026" min="1" max="4294967295"></label>
+          <label>Image features<select id="image-mode"><option value="local">Colour + edges</option><option value="mobilenet">MobileNet v2</option></select></label>
+        </div>
+        <label>Optional image<input type="file" id="image-input" accept="image/*"></label>
+        <div class="row image-row"><img id="image-preview" alt="Selected image"><button id="clear-image-btn" class="plain compact">@i(x)Clear image</button></div>
+        <div class="hint">Both image modes run offline. A single image conditions the whole corpus.</div>
+        <div class="actions"><button class="primary" id="pretrain-btn">@i(play)Pre-train</button><button id="finetune-btn">Fine-tune on prompt</button><button id="rebuild-language-btn" class="plain">@i(reset)Rebuild</button></div>
+        <div class="progress-container"><div id="lm-progress-bar" class="progress-bar"></div></div>
+      </article>
+      <div class="flow">
+        <article class="card pad"><div class="row spread"><h2>@i(sparkles)Generation</h2><button id="generate-btn" class="primary">@i(wand)Generate</button></div>
+        <div class="output" id="response">Pre-train or load a language model to get started.</div><div id="token-inspector"></div>
+        <h3>Vocabulary &amp; top predictions</h3><div id="language-details" class="output">No tokens sampled.</div><div class="actions"><button id="inspect-language-btn">@i(search)Inspect model</button><button id="copy-response">@i(copy)Copy output</button></div></article>
+        <article class="card pad"><h2>@i(pulse)Language loss</h2><div class="chart-box"><canvas id="language-chart"></canvas></div></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="history-section" class="section">
+    <article class="card pad">
+      <div class="row spread"><h2>@i(history)Experiment log</h2><div class="actions"><button id="export-runs">@i(download)Export JSON</button><button id="forget-runs" class="danger">Clear</button></div></div>
+      <p class="hint" id="history-note"></p>
+      <div id="runs-list" class="preview-wrap"></div>
+    </article>
+    <article class="card pad">
+      <div class="row spread"><h2>@i(pulse)Compare runs</h2><select id="compare-metric" aria-label="Comparison metric"><option value="valLoss">Validation loss</option><option value="loss">Training loss</option><option value="valMetric">Validation metric</option><option value="rowsPerSec">Rows per second</option></select></div>
+      <p id="compare-note" class="hint"></p><div class="chart-box tall"><canvas id="compare-chart"></canvas></div>
+    </article>
+  </section>
+
+  <section id="logs-section" class="section">
+    <div class="runtime-stats">
+      <article class="card pad"><span>Backend</span><b id="backend-stat">Loading</b><span id="backend-hint"></span></article>
+      <article class="card pad"><span>Tensors</span><b id="tensor-stat">0</b><span id="memory-hint"></span></article>
+      <article class="card pad"><span>Language model</span><b id="lm-stat">—</b><span id="lm-hint"></span></article>
+      <article class="card pad"><span>Tabular model</span><b id="tabular-stat">—</b><span id="tabular-hint"></span></article>
+    </div>
+    <div class="two">
+      <article class="card pad"><div class="row spread"><h2>@i(terminal)Debug logs</h2><input type="search" id="log-filter" placeholder="Filter…" aria-label="Filter logs"></div>
+        <div id="logs" class="output"></div>
+        <div class="actions"><button id="copy-logs-btn">@i(copy)Copy</button><button id="download-logs-btn">@i(download)Download</button><button id="clear-logs-btn" class="danger">Clear</button></div>
+      </article>
+      <article class="card pad"><h2>@i(pulse)Runtime diagnostics</h2><div id="diagnostics" class="output"></div>
+        <div class="actions"><button id="memory-btn">@i(reset)Refresh</button><button id="backend-btn">Switch backend</button><button id="clear-all-btn" class="danger">Reset lab</button></div>
+        <p class="hint">The lab starts on CPU. Switch backend cycles through WASM, WebGL and CPU, skipping unavailable options. Language training temporarily uses CPU when WASM is selected.</p>
+      </article>
+    </div>
+  </section>
+  <footer>Enhanced AI Interface Ultra v5 <span>·</span> Browser training lab</footer>
+</main>
+</div>
+<dialog id="advanced"><div class="row spread"><h2>@i(settings)Advanced settings</h2><button data-close class="icon" aria-label="Close">@i(x)</button></div>
+  <div class="fields">
+    <label>Dropout<input id="dropout-rate" type="number" min="0" max=".6" step=".01" value=".12"></label>
+    <label>Random seed<input id="random-seed" type="number" min="1" value="2026"></label>
+    <label>Learning rate schedule<select id="lr-schedule"><option value="constant">Constant</option><option value="cosine" selected>Cosine decay</option><option value="onecycle">One-cycle warmup</option><option value="plateau">Reduce on plateau</option></select></label>
+    <label>Early stop patience<input type="number" id="patience" value="8" min="0" max="100"></label>
+  </div>
+  <div class="row spread feature-header"><h3>Model inputs</h3><button class="plain compact" id="select-all-features">Select all</button></div>
+  <div id="feature-choices" class="checks"></div>
+  <div class="hint" id="input-note"></div>
+  <h3>Data split</h3>
+  <div id="split-bar"></div><div class="hint" id="split-summary"></div>
+  <div class="fields">
+    <label>Validation fraction<input id="val-split" type="number" value="0.15" min="0" max="0.8" step="0.01"></label>
+    <label>Calibration fraction<input id="calibration-split" type="number" value="0.10" min="0" max="0.8" step="0.01"></label>
+    <label>Test fraction<input id="test-split" type="number" value="0.15" min="0" max="0.8" step="0.01"></label>
+    <label>Conformal alpha<input id="calibration-alpha" type="number" min=".01" max=".5" step=".01" value=".1"></label>
+    <label>MC dropout samples<input id="mc-samples" type="number" value="12" min="1" max="80"></label>
+  </div>
+  <div class="checks">
+    <label><input id="restore-best" type="checkbox" checked>Restore best validation weights</label>
+    <label><input id="live-holdout-probe" type="checkbox" checked>Live holdout probe on validation rows</label>
+    <label><input id="auto-train-report" type="checkbox" checked>Automatic training report</label>
+  </div>
+  <div class="actions"><button id="default-config">Restore defaults</button><span class="grow"></span><button class="primary" id="advanced-done">Done</button></div>
+</dialog>
+<dialog id="axes"><div class="row spread"><h2>@i(cube)View options</h2><button data-close class="icon" aria-label="Close">@i(x)</button></div>
+  <div class="fields"><label>X axis<select id="axis-x"></select></label><label>Y axis<select id="axis-y"></select></label><label>Z axis<select id="axis-z"></select></label><label>Colour by<select id="color-mode"><option value="actual">Actual target</option><option value="predicted">Model prediction</option><option value="errors">Prediction error</option></select></label></div>
+  <p class="hint" id="plot-note"></p>
+  <div class="actions"><button id="snapshot">@i(download)Save plot PNG</button><span class="grow"></span><button class="primary" id="axes-apply">Update view</button></div>
+</dialog>
+<dialog id="files">
+  <div class="row spread"><h2>@i(folder)Model files</h2><button data-close class="icon" aria-label="Close">@i(x)</button></div>
+  <p class="hint">Save one model of each kind in this browser. Saving again replaces its previous copy. Download a portable file to keep multiple versions or move to a different device.</p>
+  <h3>Tabular model</h3><div id="tab-file-state" class="hint"></div>
+  <div class="actions"><button id="save-tabular-btn">@i(save)Save</button><button id="load-tabular-btn">@i(folder)Load</button><button id="bundle-tabular">@i(download)Portable file</button><button id="download-tabular-btn">TF.js files</button></div>
+  <h3>Language model</h3><div id="lm-file-state" class="hint"></div>
+  <div class="actions"><button id="save-language-btn">@i(save)Save</button><button id="load-language-btn">@i(folder)Load</button><button id="bundle-language">@i(download)Portable file</button><button id="download-language-btn">TF.js files</button></div>
+  <h3>Import a model</h3>
+  <p class="hint">Open a portable JSON file or select the matching TF.js model JSON, weights BIN and metadata JSON together. Use files from trusted sources.</p>
+  <label class="file-field">Model files<input type="file" id="model-input" accept=".json,.bin" multiple></label>
+</dialog>
+<dialog id="guide">
+  <div class="row spread"><h2>@i(help)Quick guide</h2><button data-close class="icon" aria-label="Close">@i(x)</button></div>
+  <h3>Explore the 3D plot</h3><p>Drag to orbit and scroll or pinch to zoom. Select a class in the legend to highlight it. View options lets you switch axes and colour by prediction errors. Table shows searchable values.</p>
+  <h3>Train on your data</h3><p>Choose a sample, drop a CSV onto the lab or use Import CSV. Pick the target and task. Advanced settings controls the split. Clear an input under Model inputs to exclude it from training while keeping it in the table and plot. The trainer fits encoders on training rows and uses validation for early stopping. Reserve calibration rows for uncertainty and test rows for scoring.</p>
+  <h3>Read your results</h3><p>One in five synthetic triplets has extra noise to create ambiguous examples. The initial Triple helix charts and weights come from a recorded CPU run on synthetic data. Train model starts a fresh model with the shown settings. In Run history, select completed runs to overlay their curves. Repeated comparisons on test scores can bias estimates.</p>
+  <h3>Try the language model</h3><p>Enter short examples, one per line, and pre-train. Generate samples or fine-tune on the prompt. This tiny model learns local patterns. The same image accompanies every example in one run, so this is an experiment in conditioning, not image captioning.</p>
+  <h3>Local storage</h3><p>Training runs locally. MobileNet weights are included for offline use. Run history stores summary metrics and settings in this browser, including dataset and column names, without model weights, raw rows or prompt text. Use Model files to keep the weights. Browser storage can depend on the file location.</p>
+</dialog>
+<div id="toast" role="status" hidden></div>
+<div id="drop-mask" hidden>@i(upload)Drop CSV to import</div>
+<!--VENDOR-->
+<script>
+/*APP*/
+</script>
+</body>
+</html>

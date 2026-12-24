@@ -1,0 +1,57 @@
+"""Exercise the compiled HTML on local WASM and probe optional WebGL."""
+import argparse
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+parser=argparse.ArgumentParser()
+parser.add_argument('--chromium')
+args=parser.parse_args()
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=args.chromium,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    page=b.new_page(viewport={'width':1366,'height':850})
+    errors=[];urls=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.on('dialog',lambda d:d.accept())
+    def block(r):urls.append(r.request.url);r.abort()
+    page.route('http://**',block);page.route('https://**',block)
+    page.set_default_timeout(60000)
+    page.goto((Path(__file__).resolve().parents[1]/'dist/ObservatoryV5.html').as_uri())
+    def wait():page.wait_for_selector('body[data-ready="true"][data-busy="false"]')
+    def click(selector):
+        page.locator(selector).click();wait()
+    def logs():return page.locator('#logs').text_content()[-500:]
+    def backend():return page.evaluate('tf.getBackend()')
+    wait()
+    click('#settings-btn')
+    click('#backend-btn')
+    assert backend()=='wasm',logs()
+    click('#sample-classification-btn')
+    page.locator('#epochs').fill('2')
+    click('#train-tabular-btn')
+    assert 'test accuracy' in page.locator('#toast').text_content().lower(),logs()
+    click('[data-panel="predict"]');click('#predict-tabular-btn')
+    assert 'Predicted class' in page.locator('#predict-output').inner_text(),logs()
+    click('[data-tab="language-section"]')
+    page.locator('#lm-epochs').fill('1')
+    page.locator('#lm-tokens').fill('3')
+    click('#pretrain-btn')
+    assert backend()=='wasm' and page.evaluate('!!window.languageModel'),logs()
+    click('#generate-btn')
+    assert page.locator('#lm-trace-step').count()==1,logs()
+    print('PASS  Offline WASM training, inference, CPU fallback for language training and WASM generation',flush=True)
+    click('#settings-btn');click('#backend-btn')
+    if backend()=='webgl':
+        click('[data-tab="tabular-section"]')
+        click('#predict-tabular-btn')
+        assert 'Predicted class' in page.locator('#predict-output').inner_text(),logs()
+        click('#train-tabular-btn')
+        assert 'test accuracy' in page.locator('#toast').text_content().lower(),logs()
+        print('PASS  WebGL inference and training on a tabular sample',flush=True)
+        click('#settings-btn');click('#backend-btn')
+    else:
+        print('SKIP  WebGL not available',logs())
+    assert backend()=='cpu',logs()
+    click('#clear-all-btn')
+    assert page.evaluate('tf.memory().numTensors')==0,logs()
+    assert not errors and not urls,(errors,urls)
+    print('PASS  Returned to CPU, released tensors, zero network requests')
+    b.close()
