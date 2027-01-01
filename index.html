@@ -482,10 +482,256 @@ body[data-theme=light] #row-mark[data-good=false]{color:#983f0d}
   #runs-list td:last-child{grid-column:1/-1;border-top:1px solid var(--line);padding-top:9px;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
   #runs-list td button{min-height:32px;color:var(--accent)}
 }
+
+/* Coordinates, loadings and neighbours use the same row IDs as Table. */
+#viewer{container:viewer / inline-size}
+#space-bar{padding:9px var(--pad) 14px;gap:12px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.space-label{font-size:12px;gap:7px;color:var(--muted)}
+.space-label .ic{color:var(--accent);width:15px;height:15px}
+#space-bar .segmented{padding:3px}
+#space-bar .segmented button{min-height:27px;padding:3px 10px;font-size:12px}
+#space-bar .segmented button.chosen{background:var(--tint);color:var(--accent)}
+#space-layer{min-height:32px;flex:1 1 100px;max-width:230px;font-size:12px;padding-block:4px}
+#space-details{display:flex;gap:5px;font-size:12px;color:var(--muted);margin-left:auto;padding-inline:2px}
+#space-details:hover,#space-score{color:var(--accent)}
+#space-details .ic{width:16px;height:16px}
+#space-report h3,#near-title{overflow-wrap:anywhere}
+.space-share{display:flex;overflow:hidden;height:10px;border-radius:4px;background:var(--line);gap:1px;margin:9px 0 16px}
+.space-axis{border-top:1px solid var(--line);padding:12px 0;display:grid;grid-template-columns:4em 1fr 5.5em;gap:10px;font-size:13px;align-items:center}
+.space-axis small{font-size:12px;overflow-wrap:anywhere;color:var(--muted)}
+.space-axis b{text-align:right;font-variant-numeric:tabular-nums}
+.space-axis i{display:inline-block;border-radius:50%;margin-right:5px;width:8px;height:8px}
+#near-list{display:grid;gap:5px}
+#near-list button{display:grid;grid-template-columns:4em minmax(0,1fr) 2.2fr 5em;justify-items:start;align-items:center;gap:10px;text-align:left;font-variant-numeric:tabular-nums;background:var(--field);font-size:12px}
+#near-list button[aria-pressed=true]{background:var(--tint);border-color:var(--accent)}
+#near-list span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#near-list i{height:6px;border-radius:3px;background:var(--line);display:block;width:100%;overflow:hidden}
+#near-list i b{display:block;height:100%;background:var(--accent)}
+#near-list button>small{justify-self:end;font-size:12px}
+#near-diff{max-height:215px;margin:16px 0}
+#near-diff table{table-layout:fixed}
+#near-diff :is(th,td){overflow-wrap:anywhere;white-space:normal}
+#near-diff td:last-child{color:var(--accent)}
+#near-blurb{overflow-wrap:anywhere}
+#pin-bar #near-btn{color:var(--accent)}
+@container viewer (max-width:565px){
+  #space-bar{gap:7px}
+  #space-bar:has(#space-layer:not([hidden])) .space-label{display:none}
+  #space-bar .segmented button{padding-inline:7px}
+}
+@container viewer (max-width:430px){
+  #space-bar{padding:5px var(--pad) 10px}
+  #space-bar .space-label,#space-bar:has(#space-score:not([hidden])) #space-details .ic{display:none}
+  #space-bar .segmented button{font-size:11px;padding-inline:7px}
+  #space-layer{order:4;max-width:none;flex-basis:100%}
+  #space-details{min-height:28px;font-size:11px}
+}
+@media(max-width:480px){
+  #near-list button{grid-template-columns:3.4em 1.3fr 1fr 5em;gap:6px;padding-inline:7px}
+  #near-diff :is(th,td){padding:7px}
+  .space-axis{font-size:12px;gap:5px}
+}
+
+@media(min-width:841px){
+  #viewer:not(.expanded):has(#space-bar:not([hidden])) #plot-box{min-height:clamp(265px,22.5vw,370px)}
+}
+@media(max-height:450px){
+  .viewer.expanded{overflow:auto}
+  #viewer.expanded #plot-box{min-height:215px}
+  #viewer.expanded #table-area{min-height:240px}
+}
+
+/* One epoch cursor across the original training charts. */
+#epoch-toggle{font-size:12px;min-height:33px;padding-inline:11px}
+#epoch-toggle .ic{width:15px;height:15px;color:var(--accent)}
+#epoch-toggle[aria-expanded=true]{background:var(--tint);color:var(--accent);border-color:transparent}
+#epoch-view{padding:13px var(--pad);font-variant-numeric:tabular-nums}
+.epoch-nav{gap:9px}
+.epoch-nav label{font-size:13px;color:var(--text);white-space:nowrap;font-weight:600;min-width:106px}
+#epoch-slider{min-height:30px;flex:1;cursor:pointer;accent-color:var(--accent);padding:0}
+#epoch-values{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:13px 0 8px}
+#epoch-values>div{border-left:2px solid var(--series);padding-left:12px;overflow-wrap:anywhere}
+#epoch-values span,.epoch-actions span{color:var(--muted);font-size:12px}
+#epoch-values b{display:block;margin-top:2px;font-size:17px;font-weight:600}
+#epoch-values small{font-size:12px;font-weight:500;margin-left:7px;white-space:nowrap;color:var(--muted)}
+.epoch-actions{gap:6px;flex-wrap:wrap}
+#epoch-set,#epoch-more{font-size:12px;color:var(--accent)}
+#epoch-data{margin-block:8px}
+#epoch-data :is(td,th):not(:first-child){text-align:right}
+#charts.interactive canvas{cursor:crosshair}
+@media(max-width:920px){
+  #epoch-values small{display:block;margin:0}
+}
+@media(max-width:760px){
+  #epoch-toggle{order:0;padding-inline:7px}
+  #epoch-toggle span{font-size:0}
+  #epoch-toggle span:after{content:'Epochs';font-size:12px}
+  .epoch-nav{flex-wrap:wrap}
+  #epoch-slider{flex:1 0 100%;order:2}
+  .epoch-nav label{margin-right:auto;min-width:0}
+  #epoch-values{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+  .metrics-head #trace-status{flex:1;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .metrics-head #epoch-toggle{order:0}
+  .metrics-head:has(#epoch-toggle:not([hidden])) h2{flex-basis:auto}
+  .metrics-head:has(#epoch-toggle:not([hidden])) .grow{display:none}
+  .metrics-head:has(#epoch-toggle:not([hidden])) #metric-view{order:1;flex-basis:100%;max-width:none;flex:1 0 45%}
+  .metrics-head:has(#epoch-toggle:not([hidden])) #export-history-btn{order:2}
+  .metrics-head:has(#epoch-toggle:not([hidden])) .tag{flex:1 0 calc(100% - 160px);text-align:center}
+  #epoch-view{padding:10px 12px}
+  .epoch-nav{gap:4px}
+  .epoch-nav button,.epoch-nav label{font-size:11px}
+  #epoch-values{gap:10px}
+  #epoch-values span,#epoch-values small{font-size:11px}
+  #epoch-values b{font-size:15px}
+  .epoch-actions{gap:3px}
+  .epoch-actions span{flex-basis:100%}
+  #epoch-data :is(td,th){padding:6px;font-size:11px}
+}
+
+/* Small, signed changes use the same direction and labels across inspectors. */
+.up{color:var(--good)}
+.down{color:var(--warn)}
+.effect-bar{display:block;height:7px;background:var(--card-strong);position:relative;border-radius:4px}
+.effect-bar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--subtle)}
+.effect-bar span{height:100%;position:absolute;left:50%;background:currentColor;border-radius:0 4px 4px 0}
+.effect-bar.down span{left:auto;right:50%;border-radius:4px 0 0 4px}
+.effect-row{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) minmax(35px,1.5fr) minmax(76px,auto);gap:10px;min-height:25px}
+.effect-row span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.effect-row b{font-weight:550;text-align:right;white-space:nowrap}
+#word-inspector{border-block:1px solid var(--line);padding:12px 0;display:grid;gap:7px;font-variant-numeric:tabular-nums;container:words/inline-size}
+#word-inspector .hint{font-size:12px;line-height:1.55}
+.word-tools{flex-wrap:wrap;gap:7px}
+#word-test{padding-inline:10px;background:var(--tint);border-color:transparent}
+#word-test:hover{border-color:var(--accent)}
+#word-grid{font-size:12px;min-height:30px;padding:4px 30px 4px 9px;width:auto}
+#word-results{display:grid;gap:11px}
+.signal-key{display:flex;align-items:center;gap:4px 10px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+#word-image{display:grid;grid-template-columns:minmax(196px,1.5fr) minmax(112px,1fr);align-items:center;gap:14px}
+.signal-grid{display:grid;position:relative;isolation:isolate;aspect-ratio:1;width:100%;max-width:295px;grid-template-columns:repeat(var(--tiles),1fr);grid-template-rows:repeat(var(--tiles),1fr);overflow:hidden;border-radius:9px;background:white}
+.signal-grid img{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.signal-grid button,.signal-grid button:hover:not(:disabled){border-radius:0;border:1px solid #10122347;color:white;min-height:0;font-size:15px;font-weight:700;padding:0;background:color-mix(in srgb,var(--heat,#444) var(--intensity),transparent);text-shadow:0 1px 2px #000,0 0 3px #000}
+.signal-grid .up{--heat:#00cfa0}
+.signal-grid .down{--heat:#ff7538}
+.signal-grid button[aria-pressed=true],.signal-grid button:hover{box-shadow:inset 0 0 0 2px white,inset 0 0 0 4px #141323}
+.signal-grid button:focus-visible{outline-offset:-6px;outline-color:#fff}
+.region-readout{display:grid;gap:5px;justify-items:start}
+#word-region{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+#word-region b{font-size:15px;color:var(--text)}
+#word-region b.up{color:var(--good)}
+#word-region b.down{color:var(--warn)}
+#word-peak{color:var(--accent);padding-inline:0;white-space:normal;text-align:left}
+#word-tokens:empty{display:none}
+#word-tokens strong{display:block;margin-bottom:4px}
+@container words (max-width:335px){
+  #word-image{grid-template-columns:1fr;gap:8px}
+  .signal-grid{margin:auto;max-width:246px}
+  .region-readout{grid-template-columns:1fr auto;align-items:center;gap:3px}
+  #word-region{grid-row:2;grid-column:1/-1;grid-template-columns:1fr 1fr}
+  #word-region>*:nth-child(2n){text-align:right}
+  #word-region b{font-size:12px}
+  .effect-row{font-size:11.5px;gap:6px}
+}
+.context-words{display:grid;gap:2px}
+.context-words button{background:transparent;font-size:12px;font-weight:450;min-height:28px;line-height:1.45;padding:3px 6px;border-color:transparent;border-radius:6px;text-align:left}
+.context-words button[aria-pressed=true]{background:var(--field);border-color:var(--line)}
+.context-words button:focus-visible{outline-offset:0}
+.context-reading{padding:5px 6px 0;overflow-wrap:anywhere}
+@container words (max-width:335px){
+  .context-words button{font-size:11.5px;grid-template-columns:minmax(0,1.25fr) minmax(36px,1fr) minmax(68px,auto)}
+}
+
+/* Single-input substitutions in the selected row. */
+#case-detail .row-input-title{margin:18px 0 9px;gap:6px;flex-wrap:wrap}
+#case-detail .row-input-title h3{margin:0}
+#row-test{color:var(--accent);padding-inline:8px;background:var(--tint);border-color:transparent}
+#row-test:hover,#row-test[aria-expanded=true]{border-color:var(--accent)}
+#row-effects{border-top:1px solid var(--line);padding-top:11px;margin-top:12px;display:grid;gap:9px;overflow-wrap:anywhere;font-size:12.5px;font-variant-numeric:tabular-nums}
+#row-effects .hint{font-size:12px;line-height:1.5}
+.effect-source{align-items:end;gap:7px;flex-wrap:wrap}
+.effect-source label{flex:1 1 80px}
+#row-effects label{gap:4px;font-size:12px}
+#effect-source,#effect-target{padding-block:4px;min-height:31px;font-size:12px}
+#effect-title{font-weight:550}
+#effect-list{display:grid;gap:3px;max-height:240px;overflow:auto;padding:2px}
+#effect-list button{padding:7px 8px;display:grid;gap:6px;font-size:12px;min-height:46px;text-align:left;grid-template-columns:1fr auto;border-radius:7px;background:var(--field)}
+#effect-list button:hover{background:var(--card-strong)}
+#effect-list button[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+#effect-list button:focus-visible{outline-offset:0}
+#effect-list .effect-bar{grid-column:1/-1;height:5px;margin:2px 0}
+#effect-list .effect-bar::before{top:-2px;bottom:-2px}
+#effect-list .effect-name{overflow:hidden;text-overflow:ellipsis}
+#effect-list b{font-weight:600}
+#effect-reading{display:grid;gap:4px;line-height:1.5}
+#effect-reading span{color:var(--muted)}
+#effect-try{color:var(--accent);width:100%}
+
+/* Independent CSV scoring. The table and downloads retain source row order. */
+#batch-pane.dropping{outline:2px dashed var(--accent);outline-offset:5px;background:var(--tint)}
+#batch-pane{grid-column:1/-1;border-top:1px solid var(--line);padding-top:var(--pad);overflow-wrap:anywhere;container:batch/inline-size}
+.batch-tools{gap:9px;flex-wrap:wrap}
+.batch-tools h3{display:flex;align-items:center;gap:8px;margin:0 0 4px}
+.batch-tools h3 .ic{color:var(--accent)}
+.batch-tools>.grow{flex-basis:215px}
+#batch-name{flex-basis:145px}
+#batch-results{display:grid;gap:12px;margin-top:18px}
+#batch-status:not(:empty){margin-top:12px;color:var(--warn);font-size:13px}
+#batch-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:14px;border-radius:10px;background:var(--field);border:1px solid var(--line)}
+#batch-metrics span{color:var(--muted);font-size:12px}
+#batch-metrics b{font-size:18px;font-weight:600;display:block;font-variant-numeric:tabular-nums}
+#batch-metrics>div:first-child b{color:var(--accent)}
+#batch-filter{width:auto;min-height:32px;padding-block:4px;font-size:12px}
+#batch-preview{font-variant-numeric:tabular-nums;max-height:412px}
+#batch-preview :is(td,th){padding:6px 10px}
+#batch-preview td{white-space:normal;overflow-wrap:anywhere;min-width:76px}
+#batch-preview td:first-child{min-width:54px}
+#batch-preview td:last-child{min-width:145px;color:var(--muted)}
+.batch-caption{display:none}
+#batch-preview td.log-bad:last-child{color:var(--bad)}
+#batch-preview td.log-warn:last-child{color:var(--warn)}
+#batch-preview button{color:var(--accent);white-space:normal}
+#batch-count{flex-basis:74px;font-variant-numeric:tabular-nums}
+@container batch (max-width:610px){
+  #batch-metrics{grid-template-columns:1fr 1fr}
+  #batch-metrics b{font-size:16px}
+  #batch-filter{flex-basis:100%}
+}
+@container batch (max-width:600px){
+  #batch-name{flex-basis:100%}
+  #batch-preview table,#batch-preview tbody{display:block}
+  #batch-preview thead{position:absolute;clip-path:inset(50%);overflow:hidden;height:1px;width:1px;white-space:nowrap}
+  #batch-preview tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;padding:11px 12px}
+  #batch-preview tr+tr{border-top:1px solid var(--line)}
+  #batch-preview td,#batch-preview td:first-child,#batch-preview td:last-child{min-width:0;padding:0;border:0}
+  #batch-preview td:first-child,#batch-preview td:last-child{grid-column:1/-1}
+  #batch-preview td:first-child button{background:var(--tint);padding-inline:10px}
+  .batch-caption{display:block;color:var(--muted);font-size:11.5px;margin-bottom:2px}
+}
+
+/* Keep pause and stop still while the status text and counters change. */
+#run-status{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+#run-status .led,#run-status button{flex:none}
+#run-status #pause{min-width:95px}
+body[data-theme=light] #effect-list .up{color:#006957}
+body[data-theme=light] #effect-list .down{color:#954016}
+#epoch-data tbody th{position:static;white-space:normal;min-width:95px}
+@media(max-width:620px){
+  #run-status{display:grid;grid-template-columns:auto 1fr auto auto;gap:5px 8px;padding:8px 10px}
+  #run-title{grid-column:2/-1}
+  #run-status .grow{display:none}
+  #run-status #pause{min-width:70px}
+  #epoch-label{grid-column:1/3}
+}
+body:has(#viewer.expanded) #run-status{position:fixed;inset:8px 2.5vw auto;z-index:14}
+body:has(#run-status:not([hidden])) #viewer.expanded{top:68px;overflow:auto}
+@media(max-width:620px){
+  body:has(#run-status:not([hidden])) #viewer.expanded{top:90px}
+}
 </style>
 </head>
 <body data-theme="dark">
-<svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol><symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q2-1 4 0t4 0"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M3 4h13v4M3 8V4m6.5 0v14M6 18h6 M14 12h7v8h-7z M14 18l3-3 4 4"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M7 9l3 3-3 3m6 0h4"/></symbol><symbol id="i-helix" viewBox="0 0 24 24"><path d="M3 3c13 0 5 18 18 18M21 3C8 3 16 21 3 21M8 5h8M9 8h6M9 16h6M8 19h8"/></symbol><symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 9C3 1 21 1 12 9M15 12C23 3 23 21 15 12M12 15C3 23 21 23 12 15M9 12C1 3 1 21 9 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10q0 1-1 1h-5v-7H9v7H4q-1 0-1-1z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M2.5 18V6q0-2 2-2H9l2.7 3h7.8q2 0 2 2v9q0 2-2 2h-15q-2 0-2-2M3 10h18"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM13 3v6h6M9 13h6M9 17h4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V4zM8 3v6h7V3M8 21v-7h8v7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM4 15V3h11"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4q0-1.5 1.5-.6l12 7.6q1.5 1 0 2l-12 7.6Q6 21.5 6 20z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M3 9h18m-12 0v11m6-11v11M3 14h18"/></symbol><symbol id="i-scatter" viewBox="0 0 24 24"><path d="M4 3v17h17M10 14h.01M10 7h.01M15 10h.01M19 6h.01M17 16h.01M7 11h.01"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M4 15v5h5m6 0h5v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><path d="M8 5a8 8 0 1 1-4 7M4 6l4-1-1 4M21 10c4 2-1 5-9 5s-13-3-9-5"/></symbol><symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 15h16"/></symbol><symbol id="i-columns" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 4v16M15 4v16"/></symbol><symbol id="i-shapes" viewBox="0 0 24 24"><path d="M12 2l5 8H7zM3 14h7v7H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 4Q9 13 2 13q7 1 8 9 1-8 8-9-7 0-8-9zM18 2v6m-3-3h6M20 16v4m-2-2h4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.8 2.2 1.3 2.9-.8 2 3.4-2.1 2v2.6l2.1 2-2 3.4-2.9-.8-2.2 1.3L14 22h-4l-.7-2.8-2.2-1.3-2.9.8-2-3.4 2.1-2v-2.6l-2.1-2 2-3.4 2.9.8 2.2-1.3zM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0"/></symbol><symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5L10.5 3l4 18 3.5-9h4"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M16 12a4 4 0 1 1-4-4m0 4 8-8M17 3v4h4"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="M3 18 15 6l3 3L6 21zM12 9l3 3M6 3v5m-2.5-2.5h5M19 13v5m-2.5-2.5h5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><path d="M4 6a8 3.5 0 1 0 16 0 8 3.5 0 1 0-16 0v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01"/></symbol></svg>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></symbol><symbol id="i-lab" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M8 14q2-1 4 0t4 0"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M3 4h13v4M3 8V4m6.5 0v14M6 18h6 M14 12h7v8h-7z M14 18l3-3 4 4"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></symbol><symbol id="i-terminal" viewBox="0 0 24 24"><path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M7 9l3 3-3 3m6 0h4"/></symbol><symbol id="i-helix" viewBox="0 0 24 24"><path d="M3 3c13 0 5 18 18 18M21 3C8 3 16 21 3 21M8 5h8M9 8h6M9 16h6M8 19h8"/></symbol><symbol id="i-flower" viewBox="0 0 24 24"><path d="M12 9C3 1 21 1 12 9M15 12C23 3 23 21 15 12M12 15C3 23 21 23 12 15M9 12C1 3 1 21 9 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol><symbol id="i-house" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10q0 1-1 1h-5v-7H9v7H4q-1 0-1-1z"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M2.5 18V6q0-2 2-2H9l2.7 3h7.8q2 0 2 2v9q0 2-2 2h-15q-2 0-2-2M3 10h18"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM13 3v6h6M9 13h6M9 17h4"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h12l5 5v13H3V4zM8 3v6h7V3M8 21v-7h8v7"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M8 8h12v13H8zM4 15V3h11"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><path d="M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14A9 9 0 0 1 10 4 9 9 0 1 0 20 14Z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4q0-1.5 1.5-.6l12 7.6q1.5 1 0 2l-12 7.6Q6 21.5 6 20z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol><symbol id="i-table" viewBox="0 0 24 24"><path d="M4 4h16q1 0 1 1v14q0 1-1 1H4q-1 0-1-1V5q0-1 1-1M3 9h18m-12 0v11m6-11v11M3 14h18"/></symbol><symbol id="i-scatter" viewBox="0 0 24 24"><path d="M4 3v17h17M10 14h.01M10 7h.01M15 10h.01M19 6h.01M17 16h.01M7 11h.01"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M4 15v5h5m6 0h5v-5"/></symbol><symbol id="i-reset" viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 2 8M4 4v6h6"/></symbol><symbol id="i-orbit" viewBox="0 0 24 24"><path d="M8 5a8 8 0 1 1-4 7M4 6l4-1-1 4M21 10c4 2-1 5-9 5s-13-3-9-5"/></symbol><symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9h16M4 15h16"/></symbol><symbol id="i-columns" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 4v16M15 4v16"/></symbol><symbol id="i-shapes" viewBox="0 0 24 24"><path d="M12 2l5 8H7zM3 14h7v7H3zM21 17.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></symbol><symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M10 4Q9 13 2 13q7 1 8 9 1-8 8-9-7 0-8-9zM18 2v6m-3-3h6M20 16v4m-2-2h4"/></symbol><symbol id="i-settings" viewBox="0 0 24 24"><path d="M10 2h4l.7 2.8 2.2 1.3 2.9-.8 2 3.4-2.1 2v2.6l2.1 2-2 3.4-2.9-.8-2.2 1.3L14 22h-4l-.7-2.8-2.2-1.3-2.9.8-2-3.4 2.1-2v-2.6l-2.1-2 2-3.4 2.9.8 2.2-1.3zM15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0"/></symbol><symbol id="i-pulse" viewBox="0 0 24 24"><path d="M2 12h5L10.5 3l4 18 3.5-9h4"/></symbol><symbol id="i-target" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9M16 12a4 4 0 1 1-4-4m0 4 8-8M17 3v4h4"/></symbol><symbol id="i-wand" viewBox="0 0 24 24"><path d="M3 18 15 6l3 3L6 21zM12 9l3 3M6 3v5m-2.5-2.5h5M19 13v5m-2.5-2.5h5"/></symbol><symbol id="i-layers" viewBox="0 0 24 24"><path d="M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol><symbol id="i-database" viewBox="0 0 24 24"><path d="M4 6a8 3.5 0 1 0 16 0 8 3.5 0 1 0-16 0v12a8 3.5 0 0 0 16 0V6M4 12a8 3.5 0 0 0 16 0"/></symbol><symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></symbol><symbol id="i-help" viewBox="0 0 24 24"><path d="M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01"/></symbol></svg>
 <div id="app">
 <div id="shade" hidden></div>
 <aside id="side">
@@ -549,6 +795,19 @@ body[data-theme=light] #row-mark[data-good=false]{color:#983f0d}
               <button class="icon" id="reset-view" title="Reset camera" aria-label="Reset camera"><svg aria-hidden="true" class="ic"><use href="#i-reset"/></svg></button>
             </div>
           </div>
+          <div class="row" id="space-bar" hidden>
+            <span class="row space-label"><svg aria-hidden="true" class="ic"><use href="#i-layers"/></svg>Projection</span>
+            <div class="segmented" role="group" aria-label="3D coordinates">
+              <button id="space-raw" class="chosen" aria-pressed="true" title="Plot the original columns">Raw axes</button>
+              <button id="space-input" aria-pressed="false" title="Project all inputs after model preprocessing">Inputs</button>
+              <button id="space-hidden" aria-pressed="false" title="Project a layer of the trained network">Learned</button>
+            </div>
+            <select aria-label="Network layer to project" id="space-layer" hidden></select>
+            <button class="plain compact" id="space-details" title="About projections and distances" aria-label="Projection details">
+              <span id="space-score" hidden></span>
+              <svg aria-hidden="true" class="ic"><use href="#i-info"/></svg>
+            </button>
+          </div>
         </div>
         <div id="table-area" hidden>
           <div class="row actions"><input id="search-rows" type="search" placeholder="Filter rows…" aria-label="Filter rows"><button class="icon" id="prev-page" aria-label="Previous page"><svg aria-hidden="true" class="ic"><use href="#i-left"/></svg></button><span id="page-label"></span><button class="icon" id="next-page" aria-label="Next page"><svg aria-hidden="true" class="ic"><use href="#i-right"/></svg></button></div>
@@ -561,6 +820,7 @@ body[data-theme=light] #row-mark[data-good=false]{color:#983f0d}
         </div>
         <div class="row" id="pin-bar" hidden>
           <span id="pin-name" role="status"></span>
+          <button id="near-btn" hidden>Neighbours</button>
           <button id="pin-review">Review</button>
           <button id="pin-predict">Predict</button>
           <button id="pin-clear" class="icon compact" aria-label="Unpin row"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button>
@@ -592,8 +852,27 @@ body[data-theme=light] #row-mark[data-good=false]{color:#983f0d}
     <div class="row metrics-head">
       <h2><svg aria-hidden="true" class="ic"><use href="#i-pulse"/></svg>Training metrics</h2><span class="tag" id="trace-status">No runs yet</span><div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
       <div class="grow"></div><select id="metric-view" aria-label="Chart group"><option value="overview">Overview</option><option value="dynamics">Learning dynamics</option><option value="runtime">Performance</option><option value="probe">Validation &amp; drift</option><option value="all">All metrics</option></select>
+      <button class="compact" id="epoch-toggle" aria-controls="epoch-view" aria-expanded="false" hidden><svg aria-hidden="true" class="ic"><use href="#i-pulse"/></svg><span>Inspect epochs</span></button>
       <button class="icon" id="export-history-btn" title="Export training history and report" aria-label="Export training history and report"><svg aria-hidden="true" class="ic"><use href="#i-download"/></svg></button>
     </div>
+    <article class="card" id="epoch-view" hidden aria-label="Compare epochs">
+      <div class="row epoch-nav">
+        <label for="epoch-slider" id="epoch-label-text">Epoch</label>
+        <input type="range" id="epoch-slider" min="1" max="1" value="1" step="1" aria-label="Selected epoch">
+        <button class="compact" id="epoch-best" title="Lowest validation loss">Best validation</button>
+        <button class="compact" id="epoch-latest">Last</button>
+        <button class="icon compact" id="epoch-close" aria-label="Close epoch inspector"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div id="epoch-values" aria-live="polite" aria-atomic="true"></div>
+      <div class="row epoch-actions">
+        <span class="hint" id="epoch-reference"></span>
+        <button id="epoch-set" class="plain compact">Set reference</button>
+        <button id="epoch-first" class="plain compact" hidden>Reset</button>
+        <div class="grow"></div>
+        <button class="plain compact" aria-expanded="false" aria-controls="epoch-data" id="epoch-more">All metrics</button>
+      </div>
+      <div class="preview-wrap" tabindex="0" role="region" aria-label="Epoch comparison table" id="epoch-data" hidden></div>
+    </article>
     <div class="chart-grid" id="charts"><article class="card chart-card" data-group="overview"><div class="row spread"><h3 id="loss-title">Loss</h3><div class="row chart-legend" id="loss-legend"></div></div><div class="chart-box"><canvas id="loss-chart" aria-labelledby="loss-title"></canvas></div></article>
 <article class="card chart-card" data-group="overview"><div class="row spread"><h3 id="metric-title">Accuracy</h3><div class="row chart-legend" id="metric-legend"></div></div><div class="chart-box"><canvas id="metric-chart" aria-labelledby="metric-title"></canvas></div></article>
 <article class="card chart-card" data-group="dynamics" hidden><div class="row spread"><h3 id="gap-title">Generalisation gap</h3><div class="row chart-legend" id="gap-legend"></div></div><div class="chart-box"><canvas id="gap-chart" aria-labelledby="gap-title"></canvas></div></article>
@@ -632,6 +911,33 @@ body[data-theme=light] #row-mark[data-good=false]{color:#983f0d}
           <div class="row actions"><select id="sweep-feature" aria-label="Feature to vary"></select><button id="sweep-btn"><svg aria-hidden="true" class="ic"><use href="#i-pulse"/></svg>Sweep</button><button id="map-predict" title="Map two numeric inputs" hidden><svg aria-hidden="true" class="ic"><use href="#i-map"/></svg>Map</button></div>
           <div class="chart-box"><canvas id="sweep-chart" aria-label="Sensitivity curve"></canvas></div>
           <div class="hint" id="sweep-note"></div>
+        </div>
+        <div id="batch-pane" hidden>
+          <div class="row batch-tools">
+            <div class="grow">
+              <h3><svg aria-hidden="true" class="ic"><use href="#i-rows"/></svg>Score another CSV</h3>
+              <div class="hint">Drop a CSV here with matching input headers in any order. The target is optional. Training data stays in place.</div>
+            </div>
+            <input type="file" id="batch-file" accept=".csv,.tsv,text/csv,text/tab-separated-values" aria-label="CSV for predictions" hidden>
+            <button class="accent" id="batch-open"><svg aria-hidden="true" class="ic"><use href="#i-upload"/></svg>Choose CSV</button>
+          </div>
+          <div id="batch-status" role="status"></div>
+          <div id="batch-results" hidden>
+            <div class="row batch-tools">
+              <strong class="grow" id="batch-name"></strong>
+              <button class="compact" id="batch-save"><svg aria-hidden="true" class="ic"><use href="#i-download"/></svg>Scored CSV</button>
+              <button class="plain compact" id="batch-remove">Clear file</button>
+            </div>
+            <div id="batch-metrics"></div>
+            <div class="row batch-tools">
+              <select id="batch-filter" aria-label="Rows to show"></select>
+              <span class="hint grow" id="batch-count" aria-live="polite"></span>
+              <button class="icon compact" id="batch-prev" aria-label="Previous scored rows"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
+              <button class="icon compact" id="batch-next" aria-label="Next scored rows"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+            </div>
+            <div class="preview-wrap" id="batch-preview" role="region" aria-label="CSV predictions"></div>
+            <div class="hint" id="batch-note"></div>
+          </div>
         </div>
       </div>
       <div id="panel-explain" class="two" hidden>
@@ -721,7 +1027,29 @@ body[data-theme=light] #row-mark[data-good=false]{color:#983f0d}
               <button id="row-predict">Use in Predict</button>
               <button id="row-map" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg>Map row</button>
             </div>
-            <h3>Model inputs</h3><dl class="readings" id="row-inputs"></dl>
+            <div class="row spread row-input-title">
+              <h3>Model inputs</h3>
+              <button id="row-test" class="compact accent" aria-expanded="false" aria-controls="row-effects"><svg aria-hidden="true" class="ic"><use href="#i-sliders"/></svg>Test inputs</button>
+            </div>
+            <div id="row-effects" hidden>
+              <div class="row spread">
+                <strong>One change at a time</strong>
+                <button id="effect-csv" class="compact" title="Export input changes and predictions"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>CSV</button>
+              </div>
+              <div class="hint" id="effect-method"></div>
+              <div class="row effect-source">
+                <label>Source row<input id="effect-source" type="number" min="1" step="1" placeholder="Defaults" inputmode="numeric"></label>
+                <button id="effect-run" class="compact">Compare</button>
+                <button id="effect-reset" class="compact plain" hidden>Reset</button>
+              </div>
+              <label id="effect-field">Compare probability of<select id="effect-target"></select></label>
+              <div id="effect-title" role="status"></div>
+              <div id="effect-list" role="group" aria-label="Ranked input changes"></div>
+              <div id="effect-reading" aria-live="polite"></div>
+              <button id="effect-try" class="compact">Try change in Predict<svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button>
+              <div id="effect-note" class="hint"></div>
+            </div>
+            <dl class="readings" id="row-inputs"></dl>
           </article>
         </div>
       </div>
@@ -878,9 +1206,36 @@ debug logs help explain what the model is doing</textarea>
   </div>
   <div class="actions"><button id="default-config">Restore defaults</button><span class="grow"></span><button class="primary" id="advanced-done">Done</button></div>
 </dialog>
+<dialog id="space-dialog" aria-labelledby="space-title">
+  <div class="row spread">
+    <h2 id="space-title"><svg aria-hidden="true" class="ic"><use href="#i-layers"/></svg>3D projections</h2>
+    <button data-close class="icon" aria-label="Close"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="space-report"></div>
+  <p class="hint">Inputs uses every encoded feature with the model’s training scales. Learned uses the selected layer during inference. The three axes show directions of greatest variation in the plot sample. Fitting the projection uses all sampled splits and leaves the model unchanged.</p>
+  <p class="hint">Pin a point to find its five nearest rows in the full representation. The 3D view can distort distances because it drops dimensions and scales axes independently.</p>
+  <div class="actions">
+    <button id="space-csv" hidden><svg aria-hidden="true" class="ic"><use href="#i-download"/></svg>Coordinates CSV</button>
+    <span class="grow"></span><button data-close class="primary">Done</button>
+  </div>
+</dialog>
+<dialog id="near-dialog" aria-labelledby="near-title">
+  <div class="row spread">
+    <h2 id="near-title">Nearest neighbours</h2>
+    <button data-close class="icon" aria-label="Close"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <p class="hint" id="near-blurb"></p>
+  <div id="near-list"></div>
+  <div id="near-diff" class="preview-wrap" tabindex="0" role="region" aria-label="Compared inputs"></div>
+  <div class="actions">
+    <button id="near-pin" class="primary">Pin neighbour</button>
+    <button data-close>Back to plot</button>
+  </div>
+</dialog>
 <dialog id="axes"><div class="row spread"><h2><svg aria-hidden="true" class="ic"><use href="#i-cube"/></svg>View options</h2><button data-close class="icon" aria-label="Close"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></div>
   <div class="fields"><label>X axis<select id="axis-x"></select></label><label>Y axis<select id="axis-y"></select></label><label>Z axis<select id="axis-z"></select></label><label>Colour by<select id="color-mode"><option value="actual">Actual target</option><option value="predicted">Model prediction</option><option value="errors">Prediction error</option><option value="split">Model split</option></select></label></div>
   <p class="hint" id="plot-note"></p>
+  <p class="hint" id="projection-note" hidden>Changing an axis returns to raw coordinates. Colour changes also work on a projection.</p>
   <div class="actions"><button id="snapshot"><svg aria-hidden="true" class="ic"><use href="#i-download"/></svg>Save plot PNG</button><span class="grow"></span><button class="primary" id="axes-apply">Update view</button></div>
 </dialog>
 <dialog id="files">
@@ -894,17 +1249,52 @@ debug logs help explain what the model is doing</textarea>
   <p class="hint">Open a portable JSON file or select the matching TF.js model JSON, weights BIN and metadata JSON together. Use files from trusted sources.</p>
   <label class="file-field">Model files<input type="file" id="model-input" accept=".json,.bin" multiple></label>
 </dialog>
+<template id="word-template">
+  <div id="word-inspector">
+    <div class="row word-tools">
+      <button id="word-test" class="compact accent" aria-expanded="false" aria-controls="word-results"><svg aria-hidden="true" class="ic"><use href="#i-target"/></svg><span>Test sensitivity</span></button>
+      <select id="word-grid" aria-label="Image masking grid" hidden></select>
+      <div class="grow"></div>
+      <button class="compact" id="word-csv" title="Export probabilities including context words" hidden><svg aria-hidden="true" class="ic"><use href="#i-download"/></svg>CSV</button>
+    </div>
+    <div class="hint" id="word-hint" role="status"></div>
+    <div id="word-results" hidden>
+      <div class="signal-key"><span class="up">+ Higher</span><span class="down">− Lower</span><span>with original input</span></div>
+      <div id="word-image" hidden>
+        <div class="signal-grid" role="group" aria-label="Image regions. Use the arrow keys to explore."></div>
+        <div class="region-readout">
+          <strong>Image regions</strong>
+          <div id="word-region" aria-live="polite" aria-atomic="true"></div>
+          <button class="plain compact" id="word-peak">Largest change</button>
+        </div>
+      </div>
+      <div id="word-tokens"></div>
+      <div class="hint" id="word-method"></div>
+    </div>
+  </div>
+</template>
 <dialog id="guide">
   <div class="row spread"><h2><svg aria-hidden="true" class="ic"><use href="#i-help"/></svg>Quick guide</h2><button data-close class="icon" aria-label="Close"><svg aria-hidden="true" class="ic"><use href="#i-x"/></svg></button></div>
   <h3>Explore the 3D plot</h3><p>Drag to orbit and scroll or pinch to zoom. Select a class in the legend to highlight it. View options lets you switch axes and colour by prediction errors. Table shows searchable values.</p>
+  <h3>From inputs to learned features</h3>
+  <p>With a matching trained model, choose Inputs to project its encoded inputs, or Learned to see the activations inside a layer. Each projection uses principal component analysis (PCA) on the displayed sample. Open the percentage to check how much variation the three axes retain, or to download coordinates. The axes are independently scaled for display.</p>
+  <p>In either projection, pin a point to see its closest neighbours. Distances use all input or activation values before projection. Switch layers to see whether the same rows stay together. Choose Raw axes to return to your original coordinates.</p>
   <h3>Pin a row</h3><p>Tap a point or choose its row number in Table. The pin follows the point as you rotate. Choose Review for its split and prediction, or Predict to try different inputs. View options can colour the plot by model split.</p>
   <h3>Model explorer</h3><p>Open the score beside the plot or select a count in the confusion matrix. Choose Plot rows to highlight the filtered set in 3D. Table shows the same rows in the review order, including any outside the plotted sample. Show all restores the full view. Training and dataset exports always use the original data. Choose a split and filter by confidence, outcome or a distribution bar. Rows CSV includes row numbers and the selected results. Row 1 is the first loaded data row. Filters change the summary, never the model. Evaluating small subsets or choosing thresholds on test data can be misleading.</p>
+  <p>Use Test inputs on a reviewed row to replace each input separately with its training median or most common category. To borrow values from a specific row, enter its number and choose Compare. Select a result to try that single edit in Predict. The original row stays intact. These comparisons describe the model locally. Swapping a feature can produce an unusual combination.</p>
   <p>Map varies two numeric inputs over their training ranges. Open it from a row or from Predict to hold other inputs fixed. The marker starts at the closest grid point. Nearest class change searches this grid by distance after scaling each axis to its training range. Minimum and maximum also use sampled values only. Select a point or use the arrow keys (Shift moves five steps). The map shows model behaviour, not causation.</p>
   <h3>Train on your data</h3><p>Choose a sample, drop a CSV onto the lab or use Import CSV. Pick the target and task. Advanced settings controls the split. Clear an input under Model inputs to exclude it from training while keeping it in the table and plot. The trainer fits encoders on training rows and uses validation for early stopping. Reserve calibration rows for uncertainty and test rows for scoring.</p>
+  <h3>Score a separate file</h3>
+  <p>In Predict, choose a file under Score another CSV. Include all model inputs by name. The current model scores the file locally without fitting it again. If the file includes the target, compare the predictions with those values. Results depend on the sample you supply.</p>
+  <p>Review flagged inputs and choose a row number to edit its values in Predict. Scored CSV includes all source rows and any input warnings. Clear file releases these results. Predictions CSV still exports the dataset in the training lab.</p>
+  <h3>Inspect epochs</h3><p>Choose Inspect epochs or click a point on a training chart to mark the same epoch on every graph. Move the slider, use the arrow keys or jump to the lowest validation loss. Set reference compares subsequent selections with that epoch. Comparison shows recorded metrics and does not swap model weights.</p>
   <h3>Read your results</h3><p>One in five synthetic triplets has extra noise to create ambiguous examples. The initial Triple helix charts and weights come from a recorded CPU run on synthetic data. Train model starts a fresh model with the shown settings. In Run history, select completed runs to overlay their curves. Repeated comparisons on test scores can bias estimates.</p>
   <h3>Try the language model</h3><p>Enter short examples, one per line, and pre-train. Generate samples or fine-tune on the prompt. This tiny model learns local patterns. The same image accompanies every example in one run, so this is an experiment in conditioning, not image captioning.</p>
   <p>For repeatable training, tick the seed option before pre-training. Reuse in Run history restores the seed, completed epoch count and any image mode used. Check the current inputs before training again. Use the same data, image mode, settings, browser and backend. Fine-tuning also depends on the starting weights. Numerical differences can affect results across devices.</p>
   <p>Select a generated token to see its raw model probability and its chance after sampling settings. Choose an alternative and Branch prompt to continue from that step. Undo restores the previous prompt. Trace JSON contains generated tokens, candidate words, probabilities and routing weights. It omits the image and prompt field.</p>
+  <h3>Test a word</h3>
+  <p>Choose a step and a sampling choice, then Test sensitivity. Each trial replaces one word with padding in the same position or covers one square of the image with grey. Tests use the original generation context, including earlier generated tokens. Editing the prompt or branching leaves that context intact. Generate again after changing the image.</p>
+  <p>Positive values mean the model assigned the chosen word a higher probability with the original input. These are separate experiments and their effects can overlap. Switch sampling choices to compare them without running the tests again. The sensitivity CSV includes context words and scores. It leaves out image pixels.</p>
   <h3>Local storage</h3><p>Training runs locally. MobileNet weights are included for offline use. Run history stores summary metrics and settings in this browser, including dataset and column names, without model weights, raw rows or prompt text. Use Model files to keep the weights. Browser storage can depend on the file location.</p>
 </dialog>
 <div id="toast" role="status" hidden></div>
@@ -1509,9 +1899,15 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         el.textContent=text;
         return el;
       };
+      let epochGuide=null;
+      const epochPlugin={
+        id:'observatoryEpoch',
+        afterDatasetsDraw:chart=>epochGuide?.annotate(chart)
+      };
       function newChart(key,labels,zero=true, colors=[0,1], basic=false) {
         const canvas=$(key+'-chart');
         const chart = new Chart(canvas,{
+          plugins:canvas.closest('#charts')?[epochPlugin]:[],
           type:'line',
           data:{labels:[],datasets:labels.map((name,i)=>lineSeries(name,colors[i],i===0 && !basic))},
           options:{
@@ -1603,6 +1999,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         if(chart.canvas.offsetWidth && (chart.data.labels.length<90 || chart.data.labels.length%3===0))chart.update('none');
       }
       function resetTrainingObservatory() {
+        epochGuide?.setRun(null);
         [tabLossChart,metricChart,gapChart,lrChart,speedChart,memoryChart,holdoutChart,driftChart].forEach(resetChart);
         ['live-best-loss','live-gap','live-lr','live-speed'].forEach(id=>setOutput(id,'—'));
       }
@@ -1792,6 +2189,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
           function label(text,x,y,bold=false) {
             ctx.font = (bold ? '600 12px' : '10px') + ' Arial,sans-serif';
             const width = ctx.measureText(text).width;
+            if(ctx.canvas===canvas&&Math.abs(y-h/2)<77)x=Math.min(x,w-(w<=620?43:55)-width/2);
             const l = x-width/2, r = x+width/2;
             if (l < 1 || r > w-4 || y < 7 || y > h-7) return;
             if (boxes.some(b => Math.abs(b.y-y) < 13 && b.r > l-5 && b.l < r+5)) return;
@@ -1825,6 +2223,8 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         // A review group changes emphasis only. Keep the original projection,
         // depth ordering and fitted model independent of the rows being examined.
         let isolated=null;
+        let links=new Set();
+        function connect(indices){links=new Set(indices);request();}
         function isolate(ids) {
           isolated=ids;
           hideTip();request();
@@ -1851,6 +2251,21 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
             const radius = clamp(3 * size * Math.pow(screen.k,1.7) * Math.sqrt(scale),1.3,8);
             return {...screen,p,radius};
           }).sort((a,b)=>a.depth-b.depth);
+          if(links.size&&pinIndex!=null){
+            const from=projected.find(pt=>pt.p.index===pinIndex);
+            if(from){
+              ctx.save();
+              ctx.lineWidth=1.4;
+              for(const to of projected){
+                if(!links.has(to.p.index))continue;
+                ctx.strokeStyle=light?'#6444bd':'#e0d7ff';
+                ctx.globalAlpha=.75;
+                ctx.beginPath();ctx.moveTo(from.x,from.y);ctx.lineTo(to.x,to.y);ctx.stroke();
+                ctx.beginPath();ctx.arc(to.x,to.y,to.radius+3,0,Math.PI*2);ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
           for (const {p,x,y,depth,radius} of projected) {
             if (x < -20 || y < -20 || x > w+20 || y > h+20) continue;
             const active = (highlight == null || highlight === p.color) && (!isolated || isolated.has(p.index));
@@ -1936,6 +2351,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         function rotate() { orbiting = !orbiting; hideTip(); lastTime = 0; request(); return orbiting; }
         // Export with the same camera even when the table hides the on-screen canvas.
         function snapshot(title='', legend=[]) {
+          if(spaces.current())title=spaces.current().title+' · '+title;
           if(isolated)title=isolated.size+' review rows · '+title;
           const copy = document.createElement('canvas'), plot = document.createElement('canvas');
           const prev = {ctx,w,h,dpr,projected,hover};
@@ -2047,7 +2463,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         window.addEventListener('resize',resize);
         new MutationObserver(request).observe(document.body,{attributes:true,attributeFilter:['data-theme']});
         resize();
-        return {set,reset,zoom,resize,visible,rotate,snapshot,pin,isolate};
+        return {set,reset,zoom,resize,visible,rotate,snapshot,pin,isolate,connect};
       })();
 
 
@@ -2056,26 +2472,27 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
         return value == null || /^(?:na|n\/a|null|nan)?$/i.test(String(value).trim());
       }
 
-      function parseCSVText(text) {
+      function parseCSVText(text, scoring = false) {
         // Parse arrays first. A duplicate or empty column must never silently shadow another one.
-        const parsed = Papa.parse(String(text).replace(/^\uFEFF/, ''), { skipEmptyLines: 'greedy' });
+        const parsed = Papa.parse(String(text).replace(/^\uFEFF/, ''), { skipEmptyLines: scoring ? true : 'greedy' });
         const error = parsed.errors.find(e => e.code !== 'UndetectableDelimiter');
         if (error) throw new Error('CSV ' + error.message + (error.row == null ? '' : ' (record ' + (error.row + 1) + ')'));
         const names = (parsed.data.shift() || []).map(v => v.trim());
-        if (names.length < 2) throw new Error('Use a header and at least two CSV columns.');
+        if (names.length < (scoring ? 1 : 2)) throw new Error('Use a header and at least two CSV columns.');
         if (names.some(name => !name) || new Set(names).size !== names.length)
           throw new Error('Give every column a nonempty, unique name.');
         const rows = [];
         let short = 0;
         for (const [idx, fields] of parsed.data.entries()) {
           if (fields.length > names.length) throw new Error('Record ' + (idx + 2) + ' has more fields than the CSV header. Quote values containing commas.');
-          if (!fields.some(value => !isMissing(value))) continue;
+          if (!scoring && !fields.some(value => !isMissing(value))) continue;
+          if (scoring && fields.length === 1 && !fields[0].trim()) continue;
           if (fields.length < names.length) short++;
           rows.push(Object.fromEntries(names.map((name, j) => [name, fields[j] ?? ''])));
         }
         if (short) appendLog('Filled absent trailing columns on ' + short + ' records.', 'warn');
         if (!rows.length) throw new Error('No data rows found under the CSV header.');
-        return rows;
+        return scoring ? {rows,names} : rows;
       }
 
       async function parseCSVFile(file) {
@@ -3497,14 +3914,18 @@ the tide rises and the gulls return`
 
       // Offline conditioning. A 16 × 16 grid of RGB and signed horizontal/vertical
       // luminance differences supplies 1,280 values. These descriptors have no semantics.
-      function localImageFeatures(img) {
+      function localImageCanvas(img) {
         const canvas = document.createElement('canvas');
         canvas.width = canvas.height = 16;
         const context = canvas.getContext('2d');
         context.fillStyle = '#ffffff';
         context.fillRect(0, 0, 16, 16);
         context.drawImage(img, 0, 0, 16, 16);
-        const rgba = context.getImageData(0, 0, 16, 16).data;
+        return canvas;
+      }
+
+      function localImageFeatures(img) {
+        const rgba = localImageCanvas(img).getContext('2d').getImageData(0, 0, 16, 16).data;
         const out = new Float32Array(1280);
         const luminance = i => (0.2126 * rgba[4*i] + 0.7152 * rgba[4*i+1] + 0.0722 * rgba[4*i+2]) / 255;
         for (let i = 0; i < 256; i++) {
@@ -3515,8 +3936,11 @@ the tide rises and the gulls return`
         return tf.tensor2d(out, [1, 1280]);
       }
 
+      let imageRevision=0;
       let imagePreviewUrl = '';
       function invalidateLanguageImage() {
+        imageRevision++;
+        $('word-inspector')?.dispatchEvent(new Event('invalidate'));
         state.imageEmbedding?.dispose();
         state.imageEmbedding = null;
         state.imageCacheKey = null;
@@ -3831,6 +4255,7 @@ the tide rises and the gulls return`
           btn.onclick=()=>{pick.value=i;pick.dispatchEvent(new Event('change'));};
           strip.append(btn);
         });
+        const sensitivity=createWordInspector(trace,prompt,imageMode);
         const branch=textEl('div','','branch');
         const choices=document.createElement('select');
         choices.setAttribute('aria-label','Next token at the selected step');
@@ -3840,6 +4265,7 @@ the tide rises and the gulls return`
         const change=()=>{
           const item=trace[+pick.value].choices[+choices.value];
           fork.disabled=item.id===3;
+          sensitivity.choose(+pick.value,item);
           odds.textContent='Raw '+tabPercent(item.p)+'  ·  After masking, top k and temperature '+tabPercent(item.chance)+
             (item.id===3?'. The end marker stops generation.':'.');
         };
@@ -3870,7 +4296,7 @@ the tide rises and the gulls return`
           change();
         }
         nav.append(head,strip);
-        return {nav,branch,update};
+        return {nav,branch,update,sensitivity:sensitivity.el};
       }
 
       function imageShifts(step,detail){
@@ -3963,7 +4389,7 @@ the tide rises and the gulls return`
           detail.appendChild(note);
         }
         pick.addEventListener('change', renderStep);
-        container.append(navigatorUI.nav,title,pick,navigatorUI.branch,detail);
+        container.append(navigatorUI.nav,title,pick,navigatorUI.branch,navigatorUI.sensitivity,detail);
         renderStep();
       }
 
@@ -4117,6 +4543,7 @@ the tide rises and the gulls return`
         $('dataset-preview').scrollTop=0;
       }
       function configureAxes(){
+        spaces.reset();
         const features=state.columns.filter(x=>x!==$('label-column').value);
         const types=detectColumnTypes(state.rows,features);
         const choices=features.filter(c=>types[c]==='numeric').concat(features.filter(c=>types[c]!=='numeric'));
@@ -4135,15 +4562,15 @@ the tide rises and the gulls return`
         $('n-features').nextSibling.nodeValue=features.length===1?' feature':' features';
         setOutput('plot-note','Plotted axes use raw numbers or category indices. Missing coordinates are omitted. '+(state.rows.length>4500?'For speed, the plot samples 4,500 evenly spaced rows. ':'')+'Prediction colours use the active model on displayed rows, including training examples.');
       }
-      async function drawFeatures(){
-        const axes=axisInputs.map(e=>e.value);
-        const types=detectColumnTypes(state.rows,axes.filter(Boolean));
-        const levels=axes.map(a=>!a||types[a]==='numeric'?null:new Map([...new Set(state.rows.map(r=>padLabel(r[a])))].sort().map((v,i)=>[v,i])));
+      async function drawFeatures(space=spaces.current()){
+        const axes=space?space.names:axisInputs.map(e=>e.value);
+        const types=space?null:detectColumnTypes(state.rows,axes.filter(Boolean));
+        const levels=space?null:axes.map(a=>!a||types[a]==='numeric'?null:new Map([...new Set(state.rows.map(r=>padLabel(r[a])))].sort().map((v,i)=>[v,i])));
         const label=$('label-column').value;
         const mode=$('color-mode').value;
         const meta=state.tabularMeta;
         const size=Math.min(state.rows.length,4500);
-        const idx=Array.from({length:size},(_,i)=>Math.floor(i*state.rows.length/size));
+        const idx=space?space.indices:sampleIndices(size);
         const rows=idx.map(i=>state.rows[i]);
         const numeric=mode!=='split' && $('task-type').value==='regression';
         const values=rows.map(r=>numeric?isMissing(r[label])?NaN:+r[label]:padLabel(r[label]));
@@ -4177,12 +4604,13 @@ the tide rises and the gulls return`
           project=v=>Math.min(7,names.indexOf(v));
         }
         const points=rows.map((row,i)=>{
-          const [x,y,z]=axes.map((a,k)=>!a?0:isMissing(row[a])?NaN:levels[k]?levels[k].get(padLabel(row[a])):Number(row[a]));
+          const [x,y,z]=space?space.coordinates[i]:axes.map((a,k)=>!a?0:isMissing(row[a])?NaN:levels[k]?levels[k].get(padLabel(row[a])):Number(row[a]));
           const color=keys[project(values[i])]?.color||'#8a93a9';
           const text=mode==='split'?'Split':mode==='actual'?label:mode==='predicted'?'Prediction':numeric?'Absolute error':'Outcome';
           return {x,y,z,color,index:idx[i]+1,label:text+' · '+(numeric?Number.isFinite(values[i])?String(+values[i].toPrecision(6)):'Missing':values[i])};
         });
         scatter.set(points,axes);
+        spaces.commit(space);
         explorer.syncGroup();
         highlighted=null;
         const legend=$('legend');legend.replaceChildren();
@@ -4274,7 +4702,7 @@ the tide rises and the gulls return`
         $('expand').title=expanded?'Exit expanded view':'Expand view';
         $('expand').setAttribute('aria-label',$('expand').title);
         $('expand').querySelector('use').setAttribute('href',expanded?'#i-x':'#i-expand');
-        document.querySelectorAll('main > :not(#tabular-section),#tabular-section > :not(.workbench),.config,aside').forEach(el=>el.inert=expanded);
+        document.querySelectorAll('main > :not(#tabular-section):not(#run-status),#tabular-section > :not(.workbench),.config,aside').forEach(el=>el.inert=expanded);
         scatter.resize();
       }
       function populateSweep(){
@@ -4484,10 +4912,11 @@ the tide rises and the gulls return`
         const {metric,score,baseline,improvement,split,n,coverage}=metrics;
         saveRun({kind:'tabular',title:sourceName,source,config,history,backend:tf.getBackend(),hash:state.tableHash,params:state.tabularModel.countParams(),metrics:{metric,score,baseline,improvement,split,n,coverage}});
         showTrace();populateSweep();chartView();
-        if($('color-mode').value!=='actual')await drawFeatures();
+        if($('color-mode').value!=='actual'||spaces.needsRaw())await drawFeatures();
         toast((m.stopReason==='stopped'?'Stopped after ':'Completed ')+history.length+' epochs · '+metrics.split+' '+(metric==='accuracy'?'accuracy '+tabPercent(score):'MAE '+tabNumber(score)),'good');
       }
       function showTrace(){
+        epochGuide?.setRun(state.tabularMeta);
         const m=state.tabularMeta,epochs=m?.trainingHistory?.length;
         $('trace-status').dataset.live='false';
         let label=referenceActive?'Reference run':m?'Active model':'No runs yet';
@@ -4598,7 +5027,7 @@ the tide rises and the gulls return`
       async function protect(action,title='',unit='Epoch'){
         if(currentJob){toast('Wait for the active operation to finish.');return;}
         const job=currentJob={paused:false,stopped:false,title,unit};
-        const targets=[...document.querySelectorAll('.config input,.config select,.config button,#advanced input,#advanced select,#language-section :is(input,textarea,button,select),#datasets button,#datasets input,.analysis :is(input,select,button:not([data-panel])),#train-tabular-btn,#files-btn,#files button:not([data-close]),#model-input,#backend-btn,#clear-all-btn,#export-history-btn,#axes-btn')].filter(el=>!el.disabled);
+        const targets=[...document.querySelectorAll('.config input,.config select,.config button,#advanced input,#advanced select,#language-section :is(input,textarea,button,select),#datasets button,#datasets input,.analysis :is(input,select,button:not([data-panel])),#train-tabular-btn,#files-btn,#files button:not([data-close]),#model-input,#backend-btn,#clear-all-btn,#export-history-btn,#axes-btn,#space-bar button,#space-layer,#near-btn')].filter(el=>!el.disabled);
         targets.forEach(el=>el.disabled=true);
         document.body.dataset.busy='true';
         $('explorer-section').inert=true;
@@ -4612,7 +5041,7 @@ the tide rises and the gulls return`
           targets.forEach(el=>el.disabled=false);
           $('run-status').hidden=true;currentJob=null;
           document.body.dataset.busy='false';
-          $('explorer-section').inert=false;
+          $('explorer-section').inert=$('viewer').classList.contains('expanded');
           updateStats();
         }
       }
@@ -4741,7 +5170,7 @@ the tide rises and the gulls return`
       function theme(mode){
         document.body.dataset.theme=mode;
         $('theme-btn').querySelector('use').setAttribute('href',mode==='dark'?'#i-sun':'#i-moon');
-        setPref('observatory.theme',mode);recolourCharts();explorer.paintMap();
+        setPref('observatory.theme',mode);recolourCharts();explorer.paintMap();epochGuide?.recolour();
       }
       function updateSplit(){
         const parts=['val-split','calibration-split','test-split'].map(id=>Number($(id).value));
@@ -4799,13 +5228,16 @@ the tide rises and the gulls return`
       let priorView;
       on('axes-btn',()=>{
         priorView=[...axisInputs,$('color-mode')].map(el=>el.value);
+        $('projection-note').hidden=!spaces.current();
         $('axes').showModal();
       });
       on('axes',()=>{
         if(priorView)[...axisInputs,$('color-mode')].forEach((el,i)=>el.value=priorView[i]);
       },'close');
       on('axes-apply',()=>protect(async()=>{
-        await drawFeatures();priorView=null;
+        const changed=axisInputs.some((el,i)=>el.value!==priorView[i]);
+        await drawFeatures(changed?null:spaces.current());
+        priorView=null;
         $('axes').close();showTable(false);
       }));
       on('snapshot',()=>{
@@ -4916,7 +5348,10 @@ the tide rises and the gulls return`
 
         function reset() {
           clearGroup();
+          spaces.reset();
           forgetInput();
+          inputTests.reset();
+          batchScorer.reset();
           partitions=membership=review=grid=draft=null;
           selected=bin=null; filtered=[]; page=0; view='cases';
           rowNumbers.clear();
@@ -4977,6 +5412,7 @@ the tide rises and the gulls return`
           setOutput('pin-name','');
           $('pin-name').removeAttribute('title');
           scatter.pin(null);
+          spaces.mark(null);
         }
         function pin(index) {
           const row=state.rows[index];
@@ -4985,6 +5421,7 @@ the tide rises and the gulls return`
           let split='';
           try{split=splitOf(row);}catch(err){reportError(err);}
           const plotted=scatter.pin(index+1);
+          spaces.mark(index);
           $('pin-bar').hidden=false;
           const caption='Row '+(index+1)+(split?' · '+(splitLabels[split]||'Skipped'):'')+
             ' · '+padLabel(row[$('label-column').value]);
@@ -5025,7 +5462,7 @@ the tide rises and the gulls return`
           }
           setOutput('predict-output','Inputs ready. Choose Predict to run the model or adjust the values first.');
           resetChart(sweepChart);
-          $('panel-predict').scrollIntoView({block:'center'});
+          ($('batch-results').hidden?$('panel-predict'):$('predict-input')).scrollIntoView({block:'center'});
           $('predict-input').focus({preventScroll:true});
         }
         function syncGroup(){
@@ -5042,6 +5479,7 @@ the tide rises and the gulls return`
           $('group-bar').hidden=true;
           setOutput('group-summary','');
           scatter.isolate(null);
+          spaces.mark(pinned);
           if(previous.dataset===state.rows){
             $('search-rows').value=previous.query;
             filterRows();
@@ -5192,6 +5630,225 @@ the tide rises and the gulls return`
           return {value,confidence:pred[value],correct:value===truth,truthScore:pred[truth],
             covered:u?u.trivial || 1-pred[truth]<=u.q90:null};
         }
+
+        // A second CSV can be scored without entering the training data, plot,
+        // browser storage or run history. Only commit the result after all batches.
+        const batchScorer=(()=>{
+          const group=$('batch-results'),status=$('batch-status'),filter=$('batch-filter');
+          const size=8;
+          let current=null,visible=[],offset=0;
+          const num=n=>n.toLocaleString('en-GB');
+          function reset(){
+            current=null;visible=[];offset=0;
+            group.hidden=true;
+            $('batch-pane').hidden=!meta()||!state.tabularModel;
+            $('batch-file').value='';
+            for(const id of ['status','metrics','name','count','note','filter','preview'])$('batch-'+id).replaceChildren();
+          }
+          function calibration(m){
+            const u=m.uncertainty;
+            return u&&(u.trivial||Number.isFinite(u.q90))&&u.type===(classes()?'classification_conformal':'regression_residual_conformal')?u:null;
+          }
+          async function score(file){
+            const m=meta(),cls=classes(),u=calibration(m);
+            const {rows,names}=parseCSVText(await file.text(),true);
+            const absent=inputs().filter(key=>!names.includes(key));
+            if(absent.length)throw Error('Missing model inputs in '+file.name+' · '+absent.join(', '));
+            const labelled=names.includes(m.labelCol),entries=[],ready=[];
+            let flagged=0,total=0,quality=0,checked=0,last=performance.now();
+            for(const [i,row] of rows.entries()){
+              const notes=[];
+              let invalid=false;
+              for(const key of inputs()){
+                const v=row[key];
+                if(isMissing(v))notes.push(key+' imputed');
+                else if(m.colTypes[key]==='numeric'){
+                  const range=m.numericStats[key];
+                  if(!Number.isFinite(+v)){invalid=true;notes.push(key+' is not numeric');}
+                  else if(+v<range.min||+v>range.max)notes.push(key+' outside training range');
+                }else{
+                  const enc=m.encoders[key];
+                  if(enc.type==='onehot'&&!enc.levels.includes(v.trim()))notes.push(key+' outside known categories');
+                }
+              }
+              if(notes.length)flagged++;
+              const entry={i,row,notes:notes.join(' · '),invalid};
+              entries.push(entry);
+              if(!invalid)ready.push(entry);
+              if((i&255)===0&&(currentJob.paused||currentJob.stopped||performance.now()-last>45)){
+                if(!await runCheckpoint(i+1,rows.length))return null;
+                last=performance.now();
+              }
+            }
+            if(!await runCheckpoint(0,ready.length))return null;
+            const ok=await compute(ready.length,i=>ready[i].row,(p,i)=>{
+              const entry=ready[i],val=entry.row[m.labelCol];
+              if(cls){
+                const confidence=p.reduce((a,b)=>Math.max(a,b));
+                entry.value=label(p.indexOf(confidence));
+                entry.confidence=confidence;
+                total+=confidence;
+                if(u)entry.setSize=u.trivial?p.length:p.reduce((n,v)=>n+(1-v<=u.q90),0);
+              }else{
+                entry.value=p[0];total+=p[0];
+                if(u&&!u.trivial){entry.lower=p[0]-u.q90;entry.upper=p[0]+u.q90;}
+              }
+              if(labelled&&!isMissing(val)&&(cls||Number.isFinite(+val))){
+                checked++;
+                quality+=cls?Number(String(entry.value)===val.trim()):Math.abs(entry.value-Number(val));
+              }
+            });
+            if(!ok)return null;
+            return {name:file.name,names,entries,flagged,labelled,scored:ready.length,total,quality,checked,u};
+          }
+
+          function page(){
+            const {labelled,u}=current,cls=classes();
+            const headers=['Row',...(labelled?['Actual']:[]),cls?'Predicted class':'Prediction',
+              ...(cls?['Confidence']:[]),...(u?[cls?'Set size':'Interval']:[]),'Input checks'];
+            const table=document.createElement('table');
+            const head=table.createTHead().insertRow();
+            for(const title of headers)head.append(textEl('th',title));
+            const body=table.createTBody();
+            for(const e of visible.slice(offset,offset+size)){
+              const tr=body.insertRow();
+              const button=textEl('button','#'+(e.i+1),'compact plain');
+              button.setAttribute('aria-label','Use CSV row '+(e.i+1)+' in Predict');
+              button.onclick=()=>usePrediction(e.row);
+              tr.insertCell().append(button);
+              if(labelled)tr.insertCell().textContent=padLabel(e.row[meta().labelCol]);
+              tr.insertCell().textContent=e.invalid?'Skipped':cls?e.value:measured(e.value);
+              if(cls)tr.insertCell().textContent=tabPercent(e.confidence);
+              if(u)tr.insertCell().textContent=e.invalid?'—':cls?e.setSize:u.trivial?'Unbounded':measured(e.lower)+' to '+measured(e.upper);
+              const note=tr.insertCell();
+              note.textContent=e.notes||'OK';
+              if(e.notes)note.className=e.invalid?'log-bad':'log-warn';
+            }
+            // Keep table semantics when the narrow layout stacks fields by row.
+            table.setAttribute('role','table');
+            for(const section of [table.tHead,body]){
+              section.setAttribute('role','rowgroup');
+              for(const row of section.rows){
+                row.setAttribute('role','row');
+                for(const cell of row.cells){
+                  cell.setAttribute('role',section===body?'cell':'columnheader');
+                  if(section===body&&cell.cellIndex){
+                    const caption=textEl('span',headers[cell.cellIndex],'batch-caption');
+                    caption.setAttribute('aria-hidden','true');
+                    cell.prepend(caption);
+                  }
+                }
+              }
+            }
+            const box=$('batch-preview');
+            box.replaceChildren(table);box.scrollTop=0;
+            const n=visible.length;
+            $('batch-prev').disabled=offset===0;
+            $('batch-next').disabled=offset+size>=n;
+            setOutput('batch-count',num(offset+1)+'–'+num(Math.min(n,offset+size))+' of '+num(n));
+          }
+          function filterRows(){
+            const {entries}=current;
+            visible=filter.value==='all'?entries:entries.filter(e=>filter.value==='flagged'?e.notes:e.invalid);
+            offset=0;page();
+          }
+          function show(data){
+            current=data;
+            const {entries,scored,flagged,total,checked,quality,u}=data,cls=classes(),skipped=entries.length-scored;
+            setOutput('batch-name',data.name);
+            const summary=[['Scored',num(scored)+' / '+num(entries.length)],['Flagged rows',num(flagged)],['Skipped',num(skipped)]];
+            if(checked)summary.push([(cls?'Accuracy':'MAE')+' · '+num(checked)+' labelled',cls?tabPercent(quality/checked):measured(quality/checked)]);
+            else summary.push([cls?'Mean confidence':'Mean prediction',!scored?'—':cls?tabPercent(total/scored):measured(total/scored)]);
+            $('batch-metrics').replaceChildren(...summary.map(([key,value])=>{
+              const card=textEl('div','');
+              card.append(textEl('span',key),textEl('b',value));
+              return card;
+            }));
+            filter.replaceChildren(new Option('All rows','all'));
+            if(flagged)filter.add(new Option('Flagged rows','flagged'));
+            if(skipped)filter.add(new Option('Skipped rows','skipped'));
+            const note=['Select a row number to try its inputs in Predict. Export includes all rows, with spreadsheet formulas escaped.'];
+            if(skipped)note.push('Rows with invalid numbers are left unscored.');
+            if(u)note.push('The '+(cls?'set size':'interval')+' uses the model’s '+tabPercent(1-(u.alpha??.1))+' nominal calibration.');
+            if(checked)note.push('Metrics use this file’s labelled rows and may include training examples.');
+            setOutput('batch-note',note.join(' '));
+            group.hidden=false;
+            filterRows();
+          }
+          function save(){
+            if(!current)return;
+            const {entries,names,u}=current,cls=classes();
+            const fields=names.slice();
+            const extra=cls?['predicted_label','predicted_confidence']:['predicted_value'];
+            if(u)extra.push(...(cls?['prediction_set_size']:['interval_lower','interval_upper']));
+            extra.push('input_checks');
+            for(let key of extra){
+              while(fields.includes(key))key+='_model';
+              fields.push(key);
+            }
+            const data=entries.map(e=>{
+              const line=names.map(key=>e.row[key]);
+              line.push(e.value);
+              if(cls)line.push(e.confidence);
+              if(u){
+                if(cls)line.push(e.setSize);
+                else if(u.trivial&&!e.invalid)line.push('Unbounded','Unbounded');
+                else line.push(e.lower,e.upper);
+              }
+              line.push(e.notes);
+              return line;
+            });
+            // Preserve signed numeric inputs for round trips. Escape text that a
+            // spreadsheet could execute, including after leading whitespace.
+            const escapeFormulae=/^(?:[\t\r\n]|\s*[=@]|\s*[+-](?!(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$))/;
+            downloadText('Observatory-scored.csv',Papa.unparse({fields,data},{escapeFormulae}),'text/csv');
+          }
+          async function submit(file){
+            if(!file||currentJob||!meta())return;
+            status.textContent='';
+            const result=await protect(async()=>{
+              try{return await score(file);}
+              catch(err){status.textContent=err.message;throw err;}
+            },'Scoring CSV','Row');
+            if(result)show(result);
+            else{
+              if(!status.textContent)status.textContent='Scoring stopped.';
+              if(current)status.textContent+=' Previous results are still shown.';
+            }
+            if(document.activeElement===document.body)$('batch-open').focus({preventScroll:true});
+          }
+          on('batch-open',()=>$('batch-file').click());
+          on('batch-file',event=>{
+            const file=event.target.files[0];
+            event.target.value='';
+            submit(file);
+          },'change');
+          // A drop inside this panel must never trigger the document's dataset import.
+          const pane=$('batch-pane');
+          on('batch-pane',event=>{
+            if(!event.dataTransfer?.types.includes('Files'))return;
+            event.preventDefault();event.stopPropagation();
+            $('drop-mask').hidden=true;
+            if(!currentJob)pane.classList.add('dropping');
+          },'dragover');
+          on('batch-pane',event=>{
+            if(!pane.contains(event.relatedTarget))pane.classList.remove('dropping');
+          },'dragleave');
+          on('batch-pane',event=>{
+            const file=event.dataTransfer?.files?.[0];
+            if(!file)return;
+            event.preventDefault();event.stopPropagation();
+            pane.classList.remove('dropping');$('drop-mask').hidden=true;
+            if(!/\.(csv|tsv)$/i.test(file.name))return toast('Choose a CSV or TSV file.','bad');
+            submit(file);
+          },'drop');
+          on('batch-filter',filterRows,'change');
+          on('batch-prev',()=>{offset-=size;page();});
+          on('batch-next',()=>{offset+=size;page();});
+          on('batch-save',save);
+          on('batch-remove',()=>{reset();$('batch-open').focus({preventScroll:true});});
+          return {reset};
+        })();
 
         async function reviewSplit(requested,options) {
           const parts=rowsBySplit();
@@ -5397,7 +6054,128 @@ the tide rises and the gulls return`
           return out;
         }
 
+        // Replace one source column at a time. All dummy columns for a category
+        // travel together through the fitted encoder. No source row is mutated.
+        const inputTests=(()=>{
+          const button=$('row-test'),panel=$('row-effects'),list=$('effect-list');
+          const field=$('effect-source'),target=$('effect-target');
+          let source=null,trial=null,ranked=[],picked=null;
+          function reset(){
+            source=trial=picked=null;ranked=[];
+            panel.hidden=true;
+            button.setAttribute('aria-expanded','false');
+            field.value='';
+            field.removeAttribute('max');
+            for(const id of ['effect-title','effect-method','effect-note'])setOutput(id,'');
+            list.replaceChildren();
+            $('effect-reading').replaceChildren();
+            target.replaceChildren();
+            $('effect-csv').onclick=null;
+          }
+          function onRow(item){
+            if(source!==item)reset();
+            source=item;
+          }
+          const changed=(original,other,key)=>({...original,[key]:other[key]});
+          const describe=v=>isMissing(v)?'Missing (imputed)':String(v);
+          const probability=v=>effectNumber(v*100,4)+'%';
+          const output=v=>classes()?probability(v):measured(v);
+          async function run(number){
+            if(!selected||!match()||currentJob)return;
+            const item=selected,original=state.rows[item.index],other=number?state.rows[number-1]:defaultRow();
+            if(!other)return;
+            const keys=inputs(),cls=classes(),results=[];
+            const ok=await protect(()=>compute(keys.length+1,
+              i=>i?changed(original,other,keys[i-1]):original,
+              (p,i)=>{
+                // Keep both scores for an error so its actual class can be inspected too.
+                const prediction=cls?p.indexOf(p.reduce((a,b)=>Math.max(a,b))):p[0];
+                results.push({key:keys[i-1],prediction,score:cls?p[item.value]:prediction,actual:cls?p[item.actual]:null});
+              }),'Testing inputs','Trial');
+            if(!ok||selected!==item||!match())return;
+            const update=trial!=null;
+            trial={number,original,other,base:results[0],changes:results.slice(1)};
+            field.max=state.rows.length;
+            field.value=number||'';
+            $('effect-reset').hidden=!number;
+            $('effect-field').hidden=!cls||item.correct;
+            if(!update) {
+              target.replaceChildren();
+              if(cls&&!item.correct){
+                target.add(new Option(label(item.value)+' · predicted','score'));
+                target.add(new Option(label(item.actual)+' · actual','actual'));
+              }
+            }
+            panel.hidden=false;
+            button.setAttribute('aria-expanded','true');
+            render();
+            if(!update)button.focus({preventScroll:true});
+          }
+          function render(){
+            const {original,other,number,base,changes}=trial;
+            const metric=target.value||'score',cls=classes(),units=cls?' pp':'';
+            const topic=cls?label(metric==='actual'?source.actual:source.value):meta().labelCol;
+            const current=base[metric];
+            const from=number?'row '+number:'training defaults';
+            setOutput('effect-method',number?'Each trial borrows one value from '+from+'.':
+              'Each trial uses the training median or most common category. Enter a row number to use its values instead.');
+            setOutput('effect-title',topic+' · '+output(current)+' original');
+            setOutput('effect-note','Original minus changed '+(cls?'probability in percentage points (pp).':'prediction in target units.')+
+              ' Effects can overlap.');
+            ranked=changes.map(r=>({...r,delta:(current-r[metric])*(cls?100:1)}))
+              .sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));
+            const peak=Math.abs(ranked[0].delta);
+            list.replaceChildren();
+            for(const [i,r] of ranked.entries()){
+              const btn=textEl('button','');
+              const name=textEl('span',r.key,'effect-name');
+              btn.title=r.key+' · '+describe(original[r.key])+' → '+describe(other[r.key]);
+              btn.append(name,textEl('b',effectSigned(r.delta,units),effectColor(r.delta)),effectBar(r.delta,peak));
+              btn.onclick=()=>pick(i);
+              btn.onkeydown=e=>{
+                if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+                e.preventDefault();
+                const j=e.key==='Home'?0:e.key==='End'?ranked.length-1:i+(e.key==='ArrowUp'?-1:1);
+                if(ranked[j]){pick(j);list.children[j].focus();}
+              };
+              list.append(btn);
+            }
+            list.scrollTop=0;
+            pick(0);
+            $('effect-csv').onclick=()=>{
+              const table=[['Row','Reference','Input','Original value','Replacement','Target','Original score','Changed score',
+                cls?'Original minus changed (pp)':'Original minus changed','Original prediction','Changed prediction']];
+              for(const r of ranked)table.push([source.index+1,from,r.key,original[r.key],other[r.key],topic,
+                current,r[metric],r.delta,cls?label(base.prediction):base.prediction,cls?label(r.prediction):r.prediction]);
+              downloadText('Observatory-row-'+(source.index+1)+'-changes.csv',Papa.unparse(table,{escapeFormulae:true}),'text/csv');
+            };
+          }
+          function pick(i){
+            picked=ranked[i];
+            const {key,prediction}=picked,{original,other}=trial;
+            [...list.children].forEach((b,j)=>{
+              b.tabIndex=i===j?0:-1;
+              b.setAttribute('aria-pressed',i===j);
+            });
+            const score=output(picked[target.value||'score']);
+            $('effect-reading').replaceChildren(textEl('strong',key+' · '+describe(original[key])+' → '+describe(other[key])),
+              textEl('span','New '+(classes()?'probability '+score+' · Predicted '+label(prediction):'prediction '+score)));
+          }
+          function compare(){
+            if(!field.reportValidity())return;
+            run(field.valueAsNumber||0);
+          }
+          on('row-test',()=>{if(panel.hidden)run(0);else{reset();source=selected;}});
+          on('effect-target',render,'change');
+          on('effect-run',compare);
+          on('effect-source',e=>{if(e.key==='Enter'){e.preventDefault();compare();}},'keydown');
+          on('effect-reset',()=>run(0));
+          on('effect-try',()=>{if(picked)usePrediction(changed(trial.original,trial.other,picked.key));});
+          return {reset,onRow};
+        })();
+
         function renderDetail() {
+          inputTests.onRow(selected);
           const {index,value,actual,confidence,truthScore,error,correct,covered}=selected;
           setOutput('row-title','Row '+(index+1));
           const cls=classes(), info=$('row-info');
@@ -5869,7 +6647,715 @@ the tide rises and the gulls return`
         else window.addEventListener('resize',paintMap);
         return {reset,open,pin,unpin,rowIndex,splitOf,paintMap,match,syncGroup,groupRows:()=>group?.rows};
       })();
-      const scrollPanes=document.querySelectorAll('.output,.preview-wrap,#map-legend,#row-inputs');
+      function sampleIndices(n){
+        return Array.from({length:n},(_,i)=>Math.floor(i*state.rows.length/n));
+      }
+
+      // Decompose the small symmetric scatter matrix with Jacobi rotations.
+      // Axes are returned in decreasing order, with reproducible signs.
+      function principalDirections(rows){
+        const width=rows[0].length;
+        const matrix=Array.from({length:width},()=>new Float64Array(width));
+        const basis=matrix.map((row,i)=>{const v=row.slice();v[i]=1;return v;});
+        for(const row of rows)for(let i=0;i<width;i++){
+          const v=row[i], a=matrix[i];
+          for(let j=i;j<width;j++)a[j]+=v*row[j];
+        }
+        for(let i=0;i<width;i++)for(let j=0;j<i;j++)matrix[i][j]=matrix[j][i];
+        const trace=matrix.reduce((sum,row,i)=>sum+row[i],0);
+        for(let pass=0;pass<40;pass++){
+          let changed=false;
+          for(let i=0;i<width;i++)for(let j=i+1;j<width;j++){
+            const a=matrix[i], b=matrix[j], value=a[j];
+            if(Math.abs(value)<=1e-13*trace)continue;
+            changed=true;
+            const tau=(b[j]-a[i])/(2*value);
+            const t=(tau<0?-1:1)/(Math.abs(tau)+Math.hypot(1,tau));
+            const c=1/Math.hypot(1,t), s=c*t;
+            a[i]-=t*value;b[j]+=t*value;a[j]=b[i]=0;
+            for(let k=0;k<width;k++){
+              if(k!==i&&k!==j){
+                const x=a[k],y=b[k];
+                a[k]=matrix[k][i]=c*x-s*y;
+                b[k]=matrix[k][j]=s*x+c*y;
+              }
+              const u=basis[i][k],v=basis[j][k];
+              basis[i][k]=c*u-s*v;basis[j][k]=s*u+c*v;
+            }
+          }
+          if(!changed)break;
+        }
+        return basis.map((axis,i)=>({axis,power:matrix[i][i]}))
+          .sort((a,b)=>b.power-a.power).slice(0,3);
+      }
+
+      function innerProduct(a,b){
+        let sum=0;
+        for(let i=0;i<a.length;i++)sum+=a[i]*b[i];
+        return sum;
+      }
+
+      // Keep wide layers bounded. Subspace iteration uses Xᵀ(Xv), never a
+      // full width × width matrix, and a private seed independent of training.
+      async function compactBasis(rows){
+        const width=rows[0].length;
+        const random=languageRandom(93247);
+        let axes=Array.from({length:6},()=>Float64Array.from({length:width},()=>random()-.5));
+        for(let pass=0;pass<14;pass++){
+          const next=[];
+          for(const v of axes){
+            const out=new Float64Array(width);
+            for(const row of rows){
+              const x=innerProduct(row,v);
+              for(let i=0;i<width;i++)out[i]+=x*row[i];
+            }
+            const initial=innerProduct(out,out);
+            for(let step=0;step<2;step++)for(const q of next){
+              const dot=innerProduct(q,out);
+              for(let i=0;i<width;i++)out[i]-=dot*q[i];
+            }
+            const power=innerProduct(out,out);
+            if(power<=initial*1e-22)continue;
+            const norm=Math.sqrt(power);
+            for(let i=0;i<width;i++)out[i]/=norm;
+            next.push(out);
+          }
+          axes=next;
+          if(!axes.length)throw Error('The layer has no variation to project.');
+          if(!await runCheckpoint(pass+1,14))return null;
+        }
+        return axes;
+      }
+
+      async function principalComponents(rows){
+        const width=rows[0].length,mean=new Float64Array(width);
+        // An incremental mean keeps a constant unit exactly constant.
+        for(let j=0;j<rows.length;j++)for(let i=0;i<width;i++)mean[i]+=(rows[j][i]-mean[i])/(j+1);
+        let total=0;
+        for(const row of rows)for(let i=0;i<width;i++){
+          row[i]-=mean[i];total+=row[i]*row[i];
+        }
+        if(!Number.isFinite(total)||total<=0)throw Error('These values have no measurable variation. Try another layer.');
+        let basis=null, projected=rows;
+        if(width>48){
+          basis=await compactBasis(rows);
+          if(!basis)return null;
+          projected=rows.map(row=>basis.map(axis=>innerProduct(axis,row)));
+        }
+        const principal=principalDirections(projected).filter(({power})=>power>total*1e-12);
+        const components=principal.map(({axis,power})=>{
+          const weights=basis?Float64Array.from(mean,(_,k)=>basis.reduce((n,v,i)=>n+v[k]*axis[i],0)):axis;
+          const largest=weights.reduce((m,v,i)=>Math.abs(v)>Math.abs(weights[m])?i:m,0);
+          if(weights[largest]<0)for(let i=0;i<width;i++)weights[i]*=-1;
+          return {weights,share:power/total};
+        });
+        const coordinates=rows.map(row=>[0,1,2].map(i=>components[i]?innerProduct(row,components[i].weights):0));
+        return {coordinates,components,approximate:!!basis};
+      }
+
+      const spaces=(()=>{
+        let shown=null, marked=null, closeRows=[], layers=[], dirty=false;
+        const ids=['raw','input','hidden'];
+        function sync(){
+          const mode=shown?.mode||'raw';
+          for(const id of ids){
+            const btn=$('space-'+id);
+            btn.classList.toggle('chosen',mode===id);
+            btn.setAttribute('aria-pressed',mode===id);
+          }
+          const select=$('space-layer');
+          select.hidden=mode!=='hidden';
+          if(mode==='hidden')select.value=String(shown.layer);
+          const score=$('space-score');
+          score.hidden=!shown;
+          const total=shown?.components.reduce((n,c)=>n+c.share,0);
+          score.textContent=shown?tabPercent(Math.min(1,total)):'';
+          const info=shown?score.textContent+' of variation shown. Open projection details and export.':'About projections and distances';
+          $('space-details').title=info;
+          $('space-details').setAttribute('aria-label',info);
+        }
+
+        function reset(){
+          if(shown)dirty=true;
+          marked=shown=null;
+          closeRows=[];layers=[];
+          const select=$('space-layer');
+          select.replaceChildren();
+          $('space-bar').hidden=!explorer.match();
+          if(explorer.match()){
+            const all=state.tabularModel.layers;
+            layers=all.slice(1,-1).filter(l=>{
+              // Shared or multi-output layers can have ambiguous activation tensors.
+              try{
+                const shape=l.outputShape;
+                return l.getClassName()!=='Dropout'&&shape?.length===2&&Number.isInteger(shape[1])&&shape[1]>0&&
+                  typeof l.output.name==='string';
+              }catch{return false;}
+            });
+            layers.forEach((l,i)=>select.add(new Option(l.name.replaceAll('_',' ')+' · '+l.outputShape[1],String(i))));
+            select.selectedIndex=layers.length-1;
+          }
+          $('space-hidden').hidden=!layers.length;
+          for(const id of ['space-report','near-blurb','near-list','near-diff'])$(id).replaceChildren();
+          $('near-btn').hidden=true;
+          $('near-pin').onclick=null;
+          setOutput('near-title','Nearest neighbours');
+          setOutput('near-pin','Pin neighbour');
+          scatter.connect([]);
+          sync();
+        }
+
+        async function calculate(mode,layer){
+          const m=state.tabularMeta, model=state.tabularModel;
+          const node=mode==='hidden'?layers[layer]:null;
+          if(!explorer.match()||mode==='hidden'&&!node)throw Error('Choose a matching dataset and fitted model.');
+          const width=node?node.outputShape[1]:m.vectorNames.length;
+          const cap=Math.floor(1100000/width);
+          if(cap<2)throw Error('This layer exceeds the projection memory budget. Choose a narrower layer.');
+          const indices=sampleIndices(Math.min(state.rows.length,4500,cap));
+          const batch=Math.max(1,Math.min(256,Math.floor(131072/Math.max(m.vectorNames.length,width))));
+          const vectors=[];
+          let last=performance.now();
+          for(let i=0;i<indices.length;i+=batch){
+            const rows=indices.slice(i,i+batch).map(index=>vectorizeRow(state.rows[index],m));
+            const inputs=normalizeMatrix(rows,m);
+            if(node){
+              const out=tf.tidy(()=>model.execute(tf.tensor2d(inputs),node.output.name));
+              try{
+                const data=await out.data();
+                for(let j=0;j<inputs.length;j++)vectors.push(Float64Array.from(data.subarray(j*width,(j+1)*width)));
+              }finally{out.dispose();}
+            }else inputs.forEach(row=>vectors.push(Float64Array.from(row)));
+            if(currentJob.stopped)return null;
+            if(performance.now()-last>40||currentJob.paused){
+              if(!await runCheckpoint(vectors.length,indices.length))return null;
+              last=performance.now();
+            }
+          }
+          const result=await principalComponents(vectors);
+          if(!result||currentJob.stopped)return null;
+          const title=node?node.name.replaceAll('_',' '):'Encoded inputs';
+          const names=[0,1,2].map(i=>result.components[i]?'PC'+(i+1):'');
+          return {...result,mode,layer,title,names,indices,vectors,width};
+        }
+
+        function choose(mode){
+          if(currentJob)return sync();
+          const layer=$('space-layer').selectedIndex;
+          if(mode===(shown?.mode||'raw')&&(mode!=='hidden'||layer===shown.layer))return;
+          protect(async()=>{
+            try{
+              const next=mode==='raw'?null:await calculate(mode,layer);
+              if(mode!=='raw'&&!next)return;
+              await drawFeatures(next);
+              if(next&&next.indices.length<state.rows.length)toast('Projection uses '+next.indices.length.toLocaleString()+' evenly spaced rows.');
+            }finally{sync();}
+          },mode==='raw'?'':'Projecting features','Step');
+        }
+
+        function commit(space){
+          shown=space;dirty=false;
+          sync();mark(marked);
+        }
+
+        function mark(index){
+          marked=index;
+          const pos=shown&&index!=null?shown.indices.indexOf(index):-1;
+          closeRows=[];
+          if(pos>=0){
+            const ref=shown.vectors[pos],group=explorer.groupRows();
+            const select=group?new Set(group):null;
+            shown.indices.forEach((id,i)=>{
+              if(i===pos||select&&!select.has(state.rows[id]))return;
+              let square=0;
+              for(let k=0;k<ref.length;k++)square+=(shown.vectors[i][k]-ref[k])**2;
+              closeRows.push({id,distance:Math.sqrt(square)});
+            });
+            closeRows.sort((a,b)=>a.distance-b.distance||a.id-b.id);
+            closeRows=closeRows.slice(0,5);
+          }
+          $('near-btn').hidden=!closeRows.length;
+          scatter.connect(closeRows.map(row=>row.id+1));
+        }
+
+
+        function report(){
+          const el=$('space-report');
+          el.replaceChildren();
+          $('space-csv').hidden=!shown;
+          if(shown){
+            const {title,width,components,indices,approximate}=shown;
+            el.append(textEl('h3',title+' · '+width.toLocaleString()+' dimensions'));
+            el.append(textEl('p',indices.length.toLocaleString()+' of '+state.rows.length.toLocaleString()+' rows · '+
+              (approximate?'Approximate PCA':'PCA')+' · '+$('space-score').textContent+' of variance retained','hint'));
+            const bar=textEl('div','','space-share');
+            el.append(bar);
+            components.forEach(({share,weights},i)=>{
+              const segment=textEl('span','');
+              segment.style.width=share*100+'%';segment.style.background=palette[i];bar.append(segment);
+              const block=textEl('div','','space-axis');
+              const name=textEl('span','PC'+(i+1));
+              const dot=textEl('i','');dot.style.background=palette[i];name.prepend(dot);
+              const lead=Array.from(weights,(v,k)=>({v,k})).sort((a,b)=>Math.abs(b.v)-Math.abs(a.v)).slice(0,2);
+              const summary=lead.map(({v,k})=>{
+                const key=shown.mode==='input'?state.tabularMeta.vectorNames[k]:'Unit '+(k+1);
+                return key+' '+(v>0?'+':'')+tabNumber(v,3);
+              });
+              block.append(name,textEl('small',summary.join(' · ')),textEl('b',tabPercent(share)));
+              el.append(block);
+            });
+            el.append(textEl('span','The largest component weights describe the axes of this plot. Open Explain for feature importance.','hint'));
+          }
+          $('space-dialog').showModal();
+        }
+
+        function exportSpace(){
+          if(!shown)return;
+          const {indices,coordinates,title,components}=shown;
+          const rows=[['Row','Source','PC1','PC2','PC3',...components.map((_,i)=>'PC'+(i+1)+' variance fraction')]];
+          indices.forEach((index,i)=>rows.push([index+1,title,...coordinates[i],...components.map(c=>c.share)]));
+          downloadText('Observatory-projection.csv',Papa.unparse(rows,{escapeFormulae:true}),'text/csv');
+        }
+
+        function neighbours(){
+          if(!closeRows.length||!shown)return;
+          const start=marked,m=state.tabularMeta;
+          const list=$('near-list');
+          list.replaceChildren();
+          setOutput('near-title','Neighbours of row '+(start+1));
+          setOutput('near-blurb',shown.title+' · Euclidean distance in all '+shown.width+' dimensions. '+
+            (explorer.groupRows()?'Limited to the highlighted group. ':'Within the plot sample. ')+
+            'Shorter bars mean closer matches. Select a row to compare its inputs.');
+          const compare=(index,btn)=>{
+            for(const item of list.children)item.setAttribute('aria-pressed',item===btn);
+            const table=document.createElement('table');
+            const head=table.createTHead().insertRow();
+            for(const label of ['Field','Row '+(start+1),'Row '+(index+1)])head.append(textEl('th',label));
+            const body=table.createTBody();
+            for(const k of [m.labelCol,...m.featureCols]){
+              const row=body.insertRow();
+              row.append(textEl('th',k));
+              for(const id of [start,index])row.insertCell().textContent=padLabel(state.rows[id][k]);
+            }
+            $('near-diff').replaceChildren(table);
+            setOutput('near-pin','Pin row '+(index+1));
+            $('near-pin').onclick=()=>{
+              $('near-dialog').close();
+              explorer.pin(index);
+              $('near-btn').focus({preventScroll:true});
+            };
+          };
+          const max=closeRows.at(-1).distance||1;
+          for(const {id,distance} of closeRows){
+            const btn=textEl('button','');
+            const label=padLabel(state.rows[id][m.labelCol]);
+            btn.title='Row '+(id+1)+' · '+label+' · distance '+distance.toPrecision(5);
+            const bar=textEl('i',''),fill=textEl('b','');
+            fill.style.width=100*distance/max+'%';bar.append(fill);
+            btn.append(textEl('strong','#'+(id+1)),textEl('span',label),bar,textEl('small',String(+distance.toPrecision(4))));
+            btn.onclick=()=>compare(id,btn);
+            list.append(btn);
+          }
+          compare(closeRows[0].id,list.firstChild);
+          $('near-dialog').showModal();
+        }
+        for(const id of ids)on('space-'+id,()=>choose(id));
+        on('space-layer',()=>choose('hidden'),'change');
+        on('space-details',report);
+        on('space-csv',exportSpace);
+        on('near-btn',neighbours);
+        return {reset,commit,mark,current:()=>shown,needsRaw:()=>dirty};
+      })();
+
+      // Inspect the original run trace without replaying training or replacing weights.
+      epochGuide=(()=>{
+        const charts=tabularSeries({}).map(([chart])=>chart);
+        const panel=$('epoch-view'),toggle=$('epoch-toggle'),slider=$('epoch-slider');
+        let trace=null, selected=0, anchor=0, best=-1, hover=null, frame;
+        const active=()=>!!trace?.length;
+        const isAccuracy=key=>state.tabularMeta?.taskType==='classification'&&['trainMetric','valMetric','holdoutScore','holdoutAux'].includes(key);
+        const value=(key,v)=>Number.isFinite(v)?isAccuracy(key)?tabPercent(v):String(+v.toPrecision(5)):'—';
+        function change(key,first,last){
+          if(!Number.isFinite(first)||!Number.isFinite(last))return '—';
+          const delta=last-first;
+          const amount=isAccuracy(key)?tabNumber(delta*100,2)+' pp':String(+delta.toPrecision(4));
+          return (delta>0?'+':'')+amount;
+        }
+        function redraw(){
+          if(!frame)frame=requestAnimationFrame(()=>{
+            frame=null;
+            for(const ch of charts)if(ch.canvas.offsetWidth)ch.draw();
+          });
+        }
+        function annotate(chart){
+          if(!active())return;
+          const epoch=panel.hidden?hover:selected;
+          if(epoch==null||!chart.chartArea)return;
+          const ctx=chart.ctx, {top,bottom}=chart.chartArea;
+          const cursor=(index,colour,pattern)=>{
+            const x=chart.scales.x.getPixelForValue(index);
+            ctx.strokeStyle=colour;ctx.setLineDash(pattern);
+            ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+          };
+          ctx.save();ctx.lineWidth=1.25;
+          if(!panel.hidden&&anchor!==epoch)cursor(anchor,css('muted'),[2,5]);
+          cursor(epoch,css('accent'),[5,3]);
+          ctx.setLineDash([]);
+          for(const [i,ds] of chart.data.datasets.entries()){
+            if(!chart.isDatasetVisible(i)||!Number.isFinite(ds.data[epoch]))continue;
+            const point=chart.getDatasetMeta(i).data[epoch];
+            if(!point)continue;
+            ctx.beginPath();ctx.arc(point.x,point.y,4,0,Math.PI*2);
+            ctx.fillStyle=ds.borderColor;ctx.fill();
+            ctx.strokeStyle=css('card');ctx.lineWidth=1.6;ctx.stroke();
+          }
+          ctx.restore();
+        }
+        function showMetrics(){
+          const el=$('epoch-data');
+          if(el.hidden)return;
+          const a=trace[anchor],b=trace[selected],cls=state.tabularMeta.taskType==='classification';
+          const metric=cls?'accuracy':'MAE';
+          const metrics=[
+            ['Training loss','loss'],['Validation loss','valLoss'],['Training '+metric,'trainMetric'],
+            ['Validation '+metric,'valMetric'],['Generalisation gap','gap'],['Learning rate','lr'],
+            ['Rows / second','rowsPerSec'],['Epoch time (ms)','epochMs'],['Tensors','tensors'],
+            ['Tensor memory (MB)','mb'],['Probe '+metric,'holdoutScore'],
+            [cls?'Probe confidence':'Probe residual SD','holdoutAux'],['Weight drift','drift']
+          ];
+          const table=document.createElement('table');
+          const header=table.createTHead().insertRow();
+          for(const name of ['Metric','Reference · '+a.epoch,'Selected · '+b.epoch,'Change'])header.append(textEl('th',name));
+          const body=table.createTBody();
+          for(const [name,key] of metrics){
+            const row=body.insertRow();row.append(textEl('th',name));
+            for(const v of [value(key,a[key]),value(key,b[key]),change(key,a[key],b[key])])row.insertCell().textContent=v;
+          }
+          const old=el.scrollTop;
+          el.replaceChildren(table);
+          el.scrollTop=old;
+        }
+        function select(index){
+          if(!active())return;
+          selected=Math.max(0,Math.min(trace.length-1,index));
+          slider.value=String(selected+1);
+          const a=trace[anchor], b=trace[selected], cls=state.tabularMeta.taskType==='classification';
+          const label='Epoch '+b.epoch+' / '+trace.at(-1).epoch;
+          setOutput('epoch-label-text',label);slider.setAttribute('aria-valuetext',label);
+          setOutput('epoch-reference','Change from epoch '+a.epoch+(cls?' · pp = percentage points':''));
+          $('epoch-first').hidden=!anchor;
+          $('epoch-set').disabled=selected===anchor;
+          $('epoch-best').hidden=best<0;
+          $('epoch-best').title=best<0?'':'Lowest validation loss at epoch '+trace[best].epoch;
+          const name=cls?'accuracy':'MAE';
+          const cards=[['Training loss','loss'],['Validation loss','valLoss'],['Training '+name,'trainMetric'],['Validation '+name,'valMetric']];
+          $('epoch-values').replaceChildren(...cards.map(([label,key],i)=>{
+            const box=textEl('div',''),number=textEl('b',value(key,b[key]));
+            number.append(textEl('small',change(key,a[key],b[key])));
+            box.style.setProperty('--series',chartColor(i%2));
+            box.append(textEl('span',label),number);
+            return box;
+          }));
+          showMetrics();redraw();
+        }
+        function open(index){
+          panel.hidden=false;
+          toggle.setAttribute('aria-expanded','true');
+          select(index);
+        }
+        function close(){
+          panel.hidden=true;hover=null;
+          toggle.setAttribute('aria-expanded','false');redraw();
+        }
+        function more(on){
+          $('epoch-data').hidden=!on;
+          $('epoch-more').setAttribute('aria-expanded',on);
+          setOutput('epoch-more',on?'Hide table':'All metrics');
+        }
+        function setRun(meta){
+          const data=meta?.trainingHistory||null;
+          if(trace===data&&data)return;
+          trace=data;anchor=0;best=-1;
+          selected=active()?trace.length-1:0;
+          close();more(false);
+          $('epoch-data').replaceChildren();$('epoch-values').replaceChildren();
+          toggle.hidden=!active();
+          $('charts').classList.toggle('interactive',active());
+          if(!active())return;
+          slider.max=String(trace.length);
+          trace.forEach((h,i)=>{
+            if(Number.isFinite(h.valLoss)&&(best<0||h.valLoss<trace[best].valLoss))best=i;
+          });
+        }
+        for(const chart of charts){
+          const indexAt=event=>{
+            const rect=chart.canvas.getBoundingClientRect();
+            const x=(event.clientX-rect.left)*chart.width/rect.width;
+            const y=(event.clientY-rect.top)*chart.height/rect.height;
+            if(!active()||!chart.isPointInArea({x,y}))return null;
+            return Math.min(trace.length-1,Math.max(0,Math.round(chart.scales.x.getValueForPixel(x))));
+          };
+          chart.canvas.addEventListener('pointermove',event=>{
+            if(!panel.hidden||!active()||event.pointerType==='touch')return;
+            const index=indexAt(event);
+            if(index!==hover){hover=index;redraw();}
+          });
+          chart.canvas.addEventListener('pointerleave',()=>{if(hover!=null){hover=null;redraw();}});
+          chart.canvas.addEventListener('click',event=>{
+            const i=indexAt(event);
+            if(i==null)return;
+            if(event.shiftKey)anchor=i;
+            open(event.shiftKey?selected:i);
+            if(panel.getBoundingClientRect().top<0)panel.scrollIntoView({block:'nearest'});
+          });
+        }
+        on('epoch-toggle',()=>{
+          if(!panel.hidden)return close();
+          open(selected);slider.focus({preventScroll:true});
+        });
+        on('epoch-close',()=>{close();toggle.focus({preventScroll:true});});
+        on('epoch-slider',()=>select(+slider.value-1),'input');
+        on('epoch-best',()=>select(best));
+        on('epoch-latest',()=>select(trace.length-1));
+        on('epoch-first',()=>{anchor=0;select(selected);});
+        on('epoch-set',()=>{anchor=selected;select(selected);});
+        on('epoch-more',()=>{more($('epoch-data').hidden);showMetrics();});
+        on('epoch-view',e=>{if(e.key==='Escape')$('epoch-close').click();},'keydown');
+        return {annotate,setRun,recolour:()=>{if(!panel.hidden)select(selected);}};
+      })();
+
+      // Retain precision for tiny probability differences.
+      function effectNumber(value,digits=3) {
+        if(value && Math.abs(value)<10**-digits)return value.toExponential(1);
+        return tabNumber(value,digits);
+      }
+      const effectSigned=(v,units='')=>(v>0?'+':'')+effectNumber(v)+units;
+      const effectColor=v=>v>0?'up':v<0?'down':'';
+      function effectBar(value,peak) {
+        const track=textEl('span','','effect-bar '+effectColor(value));
+        track.setAttribute('aria-hidden','true');
+        const fill=textEl('span','');
+        fill.style.width=(peak?Math.abs(value)/peak*50:0)+'%';
+        track.append(fill);
+        return track;
+      }
+
+      // Occlude in the encoder's square input, before colour differences or convolutions.
+      // Keep one encoder input and one region in flight, even for a large photo.
+      async function maskedImages(mode,n) {
+        const img=await readImageElement($('image-input').files[0]);
+        const net=mode==='mobilenet'?await loadMobileNet():null;
+        const size=net?224:16,side=size/n,results=[];
+        let pixels,canvas;
+        if(net) {
+          // Use the same aligned bilinear resize as the bundled MobileNet v2.
+          const tensor=tf.tidy(()=>tf.image.resizeBilinear(tf.browser.fromPixels(img).toFloat(),[size,size],true));
+          try{pixels=await tensor.data();}finally{tensor.dispose();}
+        }else canvas=localImageCanvas(img);
+        for(let i=0;i<n*n;i++) {
+          const x=i%n*side,y=Math.floor(i/n)*side;
+          let features;
+          if(net) {
+            const masked=pixels.slice();
+            for(let row=y;row<y+side;row++)masked.fill(128,3*(row*size+x),3*(row*size+x+side));
+            features=tf.tidy(()=>net.infer(tf.tensor3d(masked,[size,size,3]),true));
+          }else {
+            const copy=localImageCanvas(canvas),ctx=copy.getContext('2d');
+            ctx.fillStyle='#808080';
+            ctx.fillRect(x,y,side,side);
+            features=localImageFeatures(copy);
+          }
+          try{results.push(await features.data());}finally{features.dispose();}
+          if(!await runCheckpoint(i+1,n*n))return null;
+        }
+        return results;
+      }
+
+      function createWordInspector(trace,prompt,mode) {
+        const el=$('word-template').content.firstElementChild.cloneNode(true);
+        const find=id=>el.querySelector('#word-'+id);
+        const run=find('test'),grid=find('grid'),body=find('results'),save=find('csv'),hint=find('hint');
+        const revision=imageRevision;
+        const masks=new Map();
+        let step,choice,experiment=null,open=false;
+        const valid=()=>!mode||revision===imageRevision;
+        const context=()=>[...prompt,...trace.slice(0,step).map(s=>s.selected.token)].slice(-LM.maxTextLength);
+        const probability=v=>effectNumber(100*v,4)+'%';
+        if(mode) {
+          grid.hidden=false;
+          for(const n of mode==='local'?[4,8]:[2,4])grid.add(new Option(n+' × '+n+' regions',n));
+        }
+        function clear() {
+          open=false;
+          body.hidden=save.hidden=true;
+          run.setAttribute('aria-expanded','false');
+          run.querySelector('span').textContent='Test sensitivity';
+          run.hidden=!valid()||(!mode&&!context().length);
+          grid.hidden=!mode||!valid();
+          hint.textContent=!valid()?'Image settings changed. Generate again to test the new input.':
+            run.hidden?'Select a later step to test its context.':
+            'Mask one '+(mode?'word or image region':'word')+' at a time and measure the effect on “'+choice.token+'”.';
+        }
+        el.addEventListener('invalidate',()=>{
+          if(!mode)return;
+          experiment=null;masks.clear();clear();
+          save.onclick=find('peak').onclick=null;
+          el.querySelector('.signal-grid').replaceChildren();
+          find('tokens').replaceChildren();
+        });
+        grid.onchange=()=>{experiment=null;clear();};
+        function choose(index,item) {
+          if(index!==step)experiment=null;
+          step=index;choice=item;
+          if(open&&experiment)render();
+          else clear();
+        }
+
+        async function measure() {
+          const words=context(),n=mode?+grid.value:0;
+          if(n&&!masks.has(n)) {
+            const data=await maskedImages(mode,n);
+            if(!data||!valid())return;
+            masks.set(n,data);
+          }
+          if(!valid()||currentJob?.stopped)return;
+          const ids=encodeTokens(['<bos>',...words],state.languageMeta.tokenToId);
+          const original=mode?await state.imageEmbedding.data():new Float32Array(LM.imageFeatureDim);
+          const texts=[ids],images=[original];
+          // A zero id uses the model's padding embedding and leaves every other position fixed.
+          words.forEach((word,i)=>{
+            const copy=ids.slice();
+            copy[ids.length-words.length+i]=0;
+            texts.push(copy);images.push(original);
+          });
+          for(const masked of masks.get(n)||[]){texts.push(ids);images.push(masked);}
+          const output=tf.tidy(()=>state.languageModel.predict([
+            tf.tensor2d(texts,[texts.length,LM.maxTextLength],'int32'),
+            tf.tensor2d(images,[images.length,LM.imageFeatureDim])
+          ]));
+          try {
+            const scores=await output.array();
+            if(valid()&&!currentJob?.stopped)experiment={words,n,scores,ids:ids.slice(ids.length-words.length)};
+          }finally{output.dispose();}
+        }
+        run.onclick=async()=>{
+          if(currentJob||!valid())return;
+          if(open){clear();return;}
+          if(!experiment) {
+            await protect(measure,'Testing sensitivity',mode?'Region':'Word');
+            if(el.isConnected)run.focus({preventScroll:true});
+          }
+          if(experiment&&valid())render();
+        };
+
+        function showRegions(n,regions,base) {
+          const tiles=el.querySelector('.signal-grid'),readout=find('region');
+          tiles.style.setProperty('--tiles',n);
+          const img=textEl('img','');img.alt='';img.src=imagePreviewUrl;
+          tiles.replaceChildren(img);
+          const peak=regions.reduce((a,b)=>Math.abs(b.delta)>Math.abs(a.delta)?b:a);
+          const buttons=[];
+          function select(index,focus=false) {
+            buttons.forEach((button,i)=>{
+              button.tabIndex=i===index?0:-1;
+              button.setAttribute('aria-pressed',i===index);
+            });
+            const r=regions[index];
+            readout.replaceChildren(textEl('span',r.label),
+              textEl('b',effectSigned(r.delta*100,' pp'),effectColor(r.delta)),
+              textEl('span',probability(base)+' original'),
+              textEl('span',probability(r.masked)+' masked'));
+            if(focus)buttons[index].focus({preventScroll:true});
+          }
+          regions.forEach((r,i)=>{
+            const btn=textEl('button',r.delta>0?'+':r.delta<0?'−':'·',effectColor(r.delta));
+            const strength=peak.delta?Math.abs(r.delta/peak.delta):0;
+            btn.style.setProperty('--intensity',Math.round(strength*72)+'%');
+            btn.title=r.label+' · '+effectSigned(100*r.delta,' pp')+' · '+probability(r.masked)+' masked';
+            btn.setAttribute('aria-label',btn.title);
+            btn.onclick=()=>select(i);
+            btn.onkeydown=event=>{
+              const next={ArrowLeft:i-1,ArrowRight:i+1,ArrowUp:i-n,ArrowDown:i+n,Home:0,End:n*n-1}[event.key];
+              if(next==null)return;
+              event.preventDefault();
+              select(Math.min(n*n-1,Math.max(0,next)),true);
+            };
+            buttons.push(btn);tiles.append(btn);
+          });
+          find('peak').onclick=()=>select(peak.index,true);
+          select(peak.index);
+        }
+
+        function render() {
+          const {n,words,scores,ids}=experiment;
+          const id=choice.id,base=scores[0][id];
+          const effect=(i,label,index)=>{
+            const masked=scores[i+1][id];
+            return {label,masked,delta:base-masked,index};
+          };
+          const tokens=words.map((word,i)=>effect(i,word,i));
+          const regions=Array.from({length:n*n},(_,i)=>
+            effect(i+words.length,'Row '+(Math.floor(i/n)+1)+' · Col '+(i%n+1),i));
+          open=true;
+          run.setAttribute('aria-expanded','true');
+          run.querySelector('span').textContent='Hide sensitivity';
+          body.hidden=save.hidden=false;
+          hint.textContent='Step '+(step+1)+' · “'+choice.token+'” · '+probability(base)+' raw probability';
+          find('image').hidden=!n;
+          if(n)showRegions(n,regions,base);
+          const list=find('tokens');
+          list.replaceChildren();
+          if(tokens.length) {
+            const peak=Math.max(...tokens.map(r=>Math.abs(r.delta)));
+            list.append(textEl('strong','Context in order'));
+            const buttons=textEl('div','','context-words');
+            buttons.setAttribute('role','group');
+            buttons.setAttribute('aria-label','Context words in order. Use arrow keys to inspect a word.');
+            const reading=textEl('div','','hint context-reading');
+            reading.setAttribute('aria-live','polite');
+            function inspect(i,focus=false){
+              const token=tokens[i];
+              [...buttons.children].forEach((b,j)=>{
+                b.tabIndex=i===j?0:-1;
+                b.setAttribute('aria-pressed',i===j);
+              });
+              reading.textContent='Word '+(i+1)+' · “'+token.label+'” · '+probability(token.masked)+' masked'+
+                (ids[i]===1?' · The model uses its unknown word embedding.':'');
+              if(focus)buttons.children[i].focus();
+            }
+            for(const {label,masked,delta,index} of tokens) {
+              const row=textEl('button','','effect-row');
+              const name=textEl('span',label+(ids[index]===1?' (unknown)':''));
+              row.title=(index+1)+'. '+name.textContent+' · '+probability(masked)+' masked';
+              row.setAttribute('aria-label',row.title+' · '+effectSigned(delta*100,' pp'));
+              row.append(name,effectBar(delta,peak),textEl('b',effectSigned(delta*100,' pp'),effectColor(delta)));
+              row.onclick=()=>inspect(index);
+              row.onkeydown=e=>{
+                const next={ArrowUp:index-1,ArrowDown:index+1,Home:0,End:tokens.length-1}[e.key];
+                if(next==null)return;
+                e.preventDefault();
+                if(tokens[next])inspect(next,true);
+              };
+              buttons.append(row);
+            }
+            list.append(buttons,reading);
+            inspect(tokens.findIndex(t=>Math.abs(t.delta)===peak));
+          }
+          const method=[tokens.length?'Words are replaced with padding at fixed positions.':'',
+            n?'Tap a region to see its score with that square covered in grey.':'',
+            'Each change is the original minus masked probability in percentage points (pp).'];
+          find('method').textContent=method.filter(Boolean).join(' ');
+          save.onclick=()=>{
+            const table=[['Step','Target token','Image mode','Grid size','Input','Position','Word or region','Raw probability','Masked probability','Original minus masked (pp)']];
+            for(const [kind,rows] of [['Context',tokens],['Image',regions]])
+              for(const r of rows)table.push([step+1,choice.token,mode||'',n||'',kind,r.index+1,r.label,base,r.masked,100*r.delta]);
+            downloadText('Observatory-sensitivity-step-'+(step+1)+'.csv',Papa.unparse(table,{escapeFormulae:true}),'text/csv');
+          };
+        }
+        return {el,choose};
+      }
+
+      const scrollPanes=document.querySelectorAll('.output,.preview-wrap:not(#epoch-data),#map-legend,#row-inputs');
       const syncFocus=el=>{
         if(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)el.tabIndex=0;
         else el.removeAttribute('tabindex');
